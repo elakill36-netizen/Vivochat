@@ -901,38 +901,6 @@
     }
     .vc-auth-tab.active { background: rgba(255, 255, 255, 0.14); color: #fff; }
 
-    .vc-auth-divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text-muted);
-      font-size: 11px;
-      margin: 12px 0;
-    }
-    .vc-auth-divider::before, .vc-auth-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--glass-border);
-    }
-
-    .vc-google-btn {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: none;
-      background: #fff;
-      color: #0f172a;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
     /* ===== ТОСТЫ И ДИАЛОГ ===== */
     .vc-toast-wrap {
       position: fixed;
@@ -1207,54 +1175,54 @@
             </div>
           </div>
           <div class="vc-card">
-            <div class="vc-card-title">Приватность и поиск</div>
-            <div class="vc-setting-row">
-              <span>Показывать статус Online</span>
-              <input type="checkbox" id="vcSetOnline" checked>
-            </div>
-            <div class="vc-setting-row">
-              <span>Поиск по @username</span>
-              <input type="checkbox" id="vcSetSearch" checked>
-            </div>
-          </div>
-          <div class="vc-card">
-            <div class="vc-card-title">Сохранение и резервная копия</div>
-            <div id="vcSaveStatus" style="font-size:12px;color:#86efac;margin-bottom:10px;">● Автосохранение активно</div>
-            <button class="vc-btn" id="btnManualSave" style="margin-bottom:8px;">💾 Сохранить сейчас</button>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-              <button class="vc-btn vc-btn-secondary" id="btnExportBackup">📤 Экспорт</button>
-              <button class="vc-btn vc-btn-secondary" id="btnImportBackup">📥 Импорт</button>
-            </div>
-            <input type="file" id="vcImportFile" accept="application/json" style="display:none;">
-            <button class="vc-btn vc-btn-secondary" id="btnSettingsLogout">Выйти из аккаунта</button>
-          </div>
-        </div>
+  <!-- АВТОРИЗАЦИЯ (ВХОД И РЕГИСТРАЦИЯ) -->
+  <div class="vc-auth-overlay" id="vcAuthOverlay">
+    <div class="vc-auth-card">
+      <div class="vc-auth-logo">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="vcBgA" cx="50%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#281642"/>
+              <stop offset="100%" stop-color="#0b0714"/>
+            </radialGradient>
+            <linearGradient id="vcBubbleA" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="#ffa37c"/>
+              <stop offset="50%" stop-color="#ff5c7c"/>
+              <stop offset="100%" stop-color="#e1227b"/>
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="28" fill="url(#vcBgA)"/>
+          <path d="M60 19C36.8 19 18 37.2 18 59.6c0 9.1 3.1 17.5 8.3 24.2L22 103l19.8-5.4C47.3 99.6 53.5 100.3 60 100.3c23.2 0 42-18.2 42-40.7S83.2 19 60 19z" fill="url(#vcBubbleA)"/>
+          <ellipse cx="44" cy="39" rx="14" ry="8" transform="rotate(-24 44 39)" fill="#ffffff" fill-opacity="0.42"/>
+          <path d="M40 46L60 80L80 46" stroke="#fff7f5" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <div class="vc-auth-title">Vivochat</div>
+      <div class="vc-auth-sub">Вход и регистрация аккаунта</div>
 
-        <!-- ВКЛАДКА 5: ADMIN (ТОЛЬКО @admin) -->
-        <div class="vc-tab-content" id="tab-admin">
-          <div id="vcAdminDenied" class="vc-card" style="text-align:center;">
-            <div class="vc-card-title">Доступ ограничен</div>
-            <div style="font-size:32px;margin-bottom:8px;">🔒</div>
-            <div style="font-size:13px;color:var(--text-muted);line-height:1.45;">
-              Админ-панель и выдача TON доступны <b style="color:#fff;">только</b> для аккаунта с юзернеймом <b style="color:#7dd3fc;">@admin</b>.
-            </div>
-          </div>
+      <div class="vc-auth-tabs">
+        <button class="vc-auth-tab active" id="authTabLogin">Вход</button>
+        <button class="vc-auth-tab" id="authTabRegister">Регистрация</button>
+      </div>
 
-          <div id="vcAdminUnlocked" style="display:none;">
-            <div class="vc-card">
-              <div class="vc-card-title">Выдача TON (только @admin)</div>
-              <label class="vc-label">Сумма TON</label>
-              <input class="vc-input" type="number" id="vcGiveTonAmount" value="500" min="1">
-              <button class="vc-btn" id="btnGiveTon">💎 Выдать TON на баланс</button>
-            </div>
-            <div class="vc-card">
-              <div class="vc-card-title">Аккаунт и сброс</div>
-              <div id="vcAccountBadge" style="font-size:12px;color:#93c5fd;margin-bottom:10px;text-align:center;">Admin (@admin)</div>
-              <button class="vc-btn vc-btn-secondary" style="margin-bottom:8px;" id="btnAdminLogout">Выйти из аккаунта</button>
-              <button class="vc-btn vc-btn-danger" id="btnResetAll">Сбросить все локальные данные</button>
-            </div>
-          </div>
-        </div>
+      <div id="vcAuthLoginForm">
+        <label class="vc-label">Email или @username</label>
+        <input class="vc-input" id="vcLoginId" placeholder="admin или user@mail.com">
+        <label class="vc-label">Пароль</label>
+        <input class="vc-input" type="password" id="vcLoginPass" placeholder="Введите пароль">
+        <button class="vc-btn" id="btnLoginSubmit">Войти</button>
+      </div>
+
+      <div id="vcAuthRegisterForm" style="display:none;">
+        <label class="vc-label">Имя</label>
+        <input class="vc-input" id="vcRegName" placeholder="Ваше имя">
+        <label class="vc-label">@username</label>
+        <input class="vc-input" id="vcRegUser" placeholder="my_username">
+        <label class="vc-label">Email</label>
+        <input class="vc-input" type="email" id="vcRegEmail" placeholder="name@gmail.com">
+        <label class="vc-label">Пароль</label>
+        <input class="vc-input" type="password" id="vcRegPass" placeholder="От 4 символов">
+        <button class="vc-btn" id="btnRegisterSubmit">Создать аккаунт</button>
       </div>
     </div>
   </div>
@@ -1367,7 +1335,42 @@
         '</svg>';
 
       var EMOJIS = ['logo','😎','🔥','🚀','💎','🎧','⚡','🎮','🌙','💜','🦊','🤖'];
+      var VIVO_BANNER_SVG =
+        'data:image/svg+xml;charset=utf-8,' +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">' +
+            '<defs>' +
+              '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="#090b14"/>' +
+                '<stop offset="45%" stop-color="#1a1038"/>' +
+                '<stop offset="100%" stop-color="#0b162c"/>' +
+              '</linearGradient>' +
+              '<radialGradient id="gp" cx="22%" cy="50%" r="48%">' +
+                '<stop offset="0%" stop-color="#ff3d81" stop-opacity="0.52"/>' +
+                '<stop offset="55%" stop-color="#a855f7" stop-opacity="0.22"/>' +
+                '<stop offset="100%" stop-color="#090b14" stop-opacity="0"/>' +
+              '</radialGradient>' +
+              '<radialGradient id="gc" cx="85%" cy="28%" r="46%">' +
+                '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"/>' +
+                '<stop offset="60%" stop-color="#6366f1" stop-opacity="0.14"/>' +
+                '<stop offset="100%" stop-color="#090b14" stop-opacity="0"/>' +
+              '</radialGradient>' +
+              '<pattern id="gr" width="48" height="48" patternUnits="userSpaceOnUse">' +
+                '<path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>' +
+              '</pattern>' +
+            '</defs>' +
+            '<rect width="1200" height="400" fill="url(#bg)"/>' +
+            '<rect width="1200" height="400" fill="url(#gr)"/>' +
+            '<rect width="1200" height="400" fill="url(#gp)"/>' +
+            '<rect width="1200" height="400" fill="url(#gc)"/>' +
+            '<circle cx="960" cy="200" r="185" fill="none" stroke="#ff5c7c" stroke-opacity="0.28" stroke-width="1.5"/>' +
+            '<circle cx="960" cy="200" r="245" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="10 12"/>' +
+            '<rect x="34" y="28" width="1132" height="344" rx="28" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>' +
+          '</svg>'
+        );
+
       var BANNERS = [
+        'url("' + VIVO_BANNER_SVG + '") center / cover no-repeat',
         'linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #fb7185 100%)',
         'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)',
         'linear-gradient(135deg, #10b981 0%, #0ea5e9 100%)',
@@ -2165,42 +2168,14 @@
         /* Авторизация */
         $('authTabLogin').addEventListener('click', function () { openAuth('login'); });
         $('authTabRegister').addEventListener('click', function () { openAuth('register'); });
-        $('btnDemoAdmin').addEventListener('click', function () {
-          state.name = 'Admin';
-          state.user = 'admin';
-          $('vcDisplayName').textContent = state.name;
-          $('headerName').textContent = state.name;
-          applyUsernamesUI();
-          updateAdminAccessUI();
-          saveState(true);
-          closeAuth();
-          toast('Вход выполнен: @admin');
-        });
-        $('btnGoogleToggle').addEventListener('click', function () {
-          var p = $('vcGooglePicker');
-          p.style.display = p.style.display === 'none' ? 'block' : 'none';
-        });
-        $('btnGoogleConfirm').addEventListener('click', function () {
-          var nm = $('vcGoogleName').value.trim() || 'Alexey';
-          var em = ($('vcGoogleEmail').value.trim() || 'alexey@gmail.com').toLowerCase();
-          state.name = nm;
-          state.user = em.split('@')[0] || 'alexey';
-          $('vcDisplayName').textContent = state.name;
-          $('headerName').textContent = state.name;
-          applyUsernamesUI();
-          updateAdminAccessUI();
-          saveState(true);
-          closeAuth();
-          toast('Вход через Google: ' + nm);
-        });
         $('btnLoginSubmit').addEventListener('click', function () {
-          var id = $('vcLoginId').value.trim().toLowerCase();
+          var id = $('vcLoginId').value.trim().replace(/^@/, '').toLowerCase();
           var pass = $('vcLoginPass').value;
           if (!id || !pass) return toast('Введите логин и пароль');
           var found = state.users.find(function (u) {
             return (u.email === id || u.username === id) && u.pass === pass;
           });
-          if (!found) return toast('Аккаунт не найден — зарегистрируйтесь или нажмите демо');
+          if (!found) return toast('Неверный логин или пароль. Сначала зарегистрируйтесь.');
           state.name = found.name;
           state.user = found.username;
           $('vcDisplayName').textContent = state.name;
