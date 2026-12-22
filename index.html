@@ -89,7 +89,7 @@
       border-right: 1px solid var(--border);
       display: flex; flex-direction: column; height: 100%;
     }
-    .vc-search { padding: 10px; border-bottom: 1px solid var(--border); }
+    .vc-search { padding: 10px; border-bottom: 1px solid var(--border); position: relative; }
     .vc-input {
       width: 100%; padding: 10px 12px; border-radius: 12px;
       border: 1px solid var(--border); background: rgba(7, 10, 20, 0.88);
@@ -109,6 +109,10 @@
     }
     .vc-chat-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .vc-chat-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vc-hit-tag {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18); color: #7dd3fc; font-size: 10px; font-weight: 700;
+    }
     .vc-area { flex: 1; display: flex; flex-direction: column; height: 100%; }
     .vc-chat-hdr {
       height: 56px; padding: 0 12px; border-bottom: 1px solid var(--border);
@@ -116,10 +120,16 @@
     }
     .vc-back { display: none; background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
     .vc-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .vc-msg { max-width: 82%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; word-break: break-word; }
+    .vc-msg {
+      max-width: 82%; padding: 10px 13px; border-radius: 16px;
+      font-size: 14px; line-height: 1.45; word-break: break-word; position: relative;
+    }
     .vc-msg.in { align-self: flex-start; background: rgba(24, 30, 52, 0.9); border: 1px solid var(--border); }
     .vc-msg.out { align-self: flex-end; background: linear-gradient(135deg, #6d4aff, #ff4d79); }
-    .vc-mention { color: #7dd3fc; font-weight: 600; cursor: pointer; }
+    .vc-msg.highlight { outline: 2px solid var(--accent2); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18); }
+    .vc-meta { font-size: 10px; opacity: 0.72; margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px; }
+    .vc-mention { color: #7dd3fc; font-weight: 600; cursor: pointer; text-decoration: underline; }
+    mark { background: rgba(250, 204, 21, 0.35); color: #fff; border-radius: 3px; padding: 0 2px; }
     .vc-bar {
       padding: 10px; border-top: 1px solid var(--border); background: var(--panel);
       display: flex; gap: 8px; flex-shrink: 0;
@@ -141,11 +151,10 @@
     .vc-overlay.open { display: flex; }
     .vc-modal {
       width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto;
-      background: #121628; border: 1px solid var(--border); border-radius: 24px; padding-bottom: 18px;
+      background: #121628; border: 1px solid var(--border); border-radius: 24px; padding: 16px 0 18px;
     }
-    .vc-banner {
-      height: 112px; position: relative; background-size: cover; background-position: center;
-      display: flex; justify-content: space-between; align-items: flex-start; padding: 10px;
+    .vc-modal-top {
+      display: flex; justify-content: flex-end; padding: 0 14px;
     }
     .vc-btn {
       width: 100%; padding: 10px 12px; border-radius: 12px; border: none;
@@ -190,7 +199,7 @@
   <div class="vc-main" id="mainBox">
     <aside class="vc-sidebar">
       <div class="vc-search">
-        <input class="vc-input" style="margin:0;" id="searchInp" placeholder="Поиск чатов и каналов...">
+        <input class="vc-input" style="margin:0;" id="searchInp" placeholder="Поиск чатов и сообщений...">
       </div>
       <div class="vc-chat-list" id="chatList"></div>
     </aside>
@@ -213,16 +222,15 @@
     </section>
   </div>
 
-  <!-- МОДАЛКА -->
+  <!-- МОДАЛКА (БЕЗ БАННЕРА) -->
   <div class="vc-overlay" id="modalBox">
     <div class="vc-modal">
-      <div class="vc-banner" id="bannerBox">
-        <button class="vc-pill" id="bannerBtn">🎨 Баннер</button>
+      <div class="vc-modal-top">
         <button class="vc-pill" id="closeModalBtn">×</button>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:center;margin-top:-36px;padding:0 14px;">
-        <div class="vc-ava" style="width:76px;height:76px;border:3px solid #121628;" id="modalAva"></div>
-        <div style="font-size:19px;font-weight:800;margin-top:6px;" id="profName">Гость</div>
+      <div style="display:flex;flex-direction:column;align-items:center;padding:4px 14px 0;">
+        <div class="vc-ava" style="width:76px;height:76px;border:3px solid rgba(124,92,255,0.45);" id="modalAva"></div>
+        <div style="font-size:19px;font-weight:800;margin-top:8px;" id="profName">Гость</div>
         <div style="font-size:12px;color:var(--muted);margin:3px 0 6px;" id="profStatus">🟢 Online</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;" id="wornBox"></div>
       </div>
@@ -336,8 +344,6 @@
 
   <script>
     const LOGO_SVG = '<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" rx="28" fill="#1b0d38"/><circle cx="60" cy="60" r="38" fill="#ff4d79"/><path d="M40 44 L60 78 L80 44" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const BANNER_SVG = 'url("data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1024"/><stop offset="55%" stop-color="#2a1154"/><stop offset="100%" stop-color="#0c2647"/></linearGradient></defs><rect width="800" height="220" fill="url(#g)"/><circle cx="660" cy="110" r="110" fill="none" stroke="#ff4d79" stroke-opacity="0.35" stroke-width="2"/><circle cx="140" cy="40" r="90" fill="#38bdf8" fill-opacity="0.16"/></svg>') + '")';
-    const BANNERS = [BANNER_SVG, 'linear-gradient(135deg,#7c5cff,#ff4d79)', 'linear-gradient(135deg,#0ea5e9,#6366f1)', 'linear-gradient(135deg,#10b981,#0ea5e9)'];
     const EMOJIS = ['😎','🔥','🚀','💎','🎧','⚡','🎮','🌙'];
 
     const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
@@ -346,7 +352,6 @@
     let users = readLS('vc_u', []);
     let session = readLS('vc_s', null);
     let ton = Number(localStorage.getItem('vc_ton') || 1000);
-    let bannerIdx = Number(localStorage.getItem('vc_bidx') || 0);
     let avatar = localStorage.getItem('vc_ava') || '__SVG__';
     let status = readLS('vc_st', { e: '🟢', t: 'Online', c: '#22c55e' });
     let owned = readLS('vc_nft_own', [
@@ -357,10 +362,11 @@
       { h: 'scam2eu', p: 950 }, { h: 'bogskaz', p: 780 }, { h: 'skazivaet', p: 420 }, { h: 'vipersonic', p: 610 }
     ]);
     let chats = readLS('vc_chats', [
-      { id: 'mkt', title: 'Vivochat Market', ava: '__SVG__', sub: 'Канал NFT-юзов', pinned: true, msgs: [{ a: 'Bot', out: false, t: '19:00', text: 'Доступны: @scam2eu, @bogskaz, @skazivaet, @vipersonic' }] },
-      { id: 'gen', title: 'Общий чат', ava: '💬', sub: 'Чат', pinned: false, msgs: [{ a: 'Admin', out: false, t: '18:55', text: 'Добро пожаловать в Vivochat!' }] }
+      { id: 'mkt', title: 'Vivochat Market', ava: '__SVG__', sub: 'Канал NFT-юзов', pinned: true, msgs: [{ id: 'm1', a: 'Bot', out: false, t: '19:00', text: 'Доступны: @scam2eu, @bogskaz, @skazivaet, @vipersonic' }] },
+      { id: 'gen', title: 'Общий чат', ava: '💬', sub: 'Чат', pinned: false, msgs: [{ id: 'm2', a: 'Admin', out: false, t: '18:55', text: 'Добро пожаловать в Vivochat!' }] }
     ]);
-    let activeId = chats[0].id;
+    let activeId = (chats[0] && chats[0].id) || 'mkt';
+    let highlightMsgId = null;
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -371,7 +377,7 @@
     function saveAll(show) {
       writeLS('vc_u', users); writeLS('vc_s', session); writeLS('vc_st', status);
       writeLS('vc_nft_own', owned); writeLS('vc_nft_mkt', market); writeLS('vc_chats', chats);
-      try { localStorage.setItem('vc_ton', String(ton)); localStorage.setItem('vc_bidx', String(bannerIdx)); localStorage.setItem('vc_ava', avatar); } catch {}
+      try { localStorage.setItem('vc_ton', String(ton)); localStorage.setItem('vc_ava', avatar); } catch {}
       document.getElementById('saveTime').textContent = 'Сохранено: ' + new Date().toTimeString().slice(0, 8);
       if (show) toast('Сохранено ✓');
     }
@@ -386,12 +392,21 @@
       return ((session && session.username) || '').replace(/^@/, '').toLowerCase() === 'admin';
     }
 
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightQuery(safeText, q) {
+      if (!q) return safeText;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safeText.replace(new RegExp('(' + escaped + ')', 'ig'), '<mark>$1</mark>');
+    }
+
     function syncUI() {
       document.getElementById('hdrTon').textContent = ton;
       document.getElementById('nftTon').textContent = ton;
       document.getElementById('hdrDot').style.background = status.c;
       document.getElementById('profStatus').textContent = status.e + ' ' + status.t;
-      document.getElementById('bannerBox').style.backgroundImage = BANNERS[bannerIdx % BANNERS.length];
       renderAva(document.getElementById('modalAva'), avatar);
       document.getElementById('adminTab').style.display = isAdmin() ? 'block' : 'none';
       const nm = (session && session.name) || 'Гость';
@@ -401,23 +416,49 @@
       document.getElementById('userInp').value = (session && session.username) || '';
       document.getElementById('bioInp').value = (session && session.bio) || '';
       document.getElementById('wornBox').innerHTML = owned.filter(n => n.eq && !n.sale)
-        .map(n => '<button class="vc-pill">@' + n.h + ' NFT</button>').join('');
+        .map(n => '<button class="vc-pill">@' + escapeHtml(n.h) + ' NFT</button>').join('');
     }
 
     function renderChats() {
-      const q = document.getElementById('searchInp').value.trim().toLowerCase();
+      const rawQ = document.getElementById('searchInp').value.trim();
+      const q = rawQ.replace(/^@/, '').toLowerCase();
       const box = document.getElementById('chatList');
-      const list = chats.filter(c => c.title.toLowerCase().includes(q));
       box.innerHTML = '';
-      list.forEach(c => {
+
+      const results = [];
+      chats.forEach(c => {
+        const titleMatch = c.title.toLowerCase().includes(q) || c.sub.toLowerCase().includes(q);
+        const matchedMsgs = q ? c.msgs.filter(m => m.text.toLowerCase().includes(q) || (m.a && m.a.toLowerCase().includes(q))) : [];
+        if (!q || titleMatch || matchedMsgs.length > 0) {
+          const hitMsg = matchedMsgs[matchedMsgs.length - 1];
+          results.push({ chat: c, hitMsg, isMsgHit: !titleMatch && !!hitMsg, count: matchedMsgs.length });
+        }
+      });
+
+      if (!results.length) {
+        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">Ничего не найдено</div>';
+        return;
+      }
+
+      results.forEach(({ chat: c, hitMsg, isMsgHit, count }) => {
         const div = document.createElement('div');
         div.className = 'vc-chat-item' + (c.id === activeId ? ' active' : '');
         const ava = document.createElement('div'); ava.className = 'vc-ava'; renderAva(ava, c.ava);
         const info = document.createElement('div'); info.style.minWidth = '0'; info.style.flex = '1';
-        const last = c.msgs[c.msgs.length - 1];
-        info.innerHTML = '<div class="vc-chat-title">' + (c.pinned ? '📌 ' : '') + c.title + '</div><div class="vc-chat-sub">' + (last ? last.text : '') + '</div>';
+        const last = hitMsg || c.msgs[c.msgs.length - 1];
+        const badge = q && count ? '<span class="vc-hit-tag">' + count + ' сообщ.</span>' : '';
+        const preview = last ? highlightQuery(escapeHtml(last.text), q) : '';
+        info.innerHTML =
+          '<div class="vc-chat-title">' + (c.pinned ? '📌 ' : '') + highlightQuery(escapeHtml(c.title), q) + badge + '</div>' +
+          '<div class="vc-chat-sub">' + (isMsgHit ? '💬 ' : '') + preview + '</div>';
         div.append(ava, info);
-        div.onclick = () => { activeId = c.id; renderChats(); renderMsgs(); document.getElementById('mainBox').classList.add('open'); };
+        div.onclick = () => {
+          activeId = c.id;
+          highlightMsgId = hitMsg ? hitMsg.id : null;
+          renderChats();
+          renderMsgs();
+          document.getElementById('mainBox').classList.add('open');
+        };
         box.appendChild(div);
       });
     }
@@ -425,24 +466,34 @@
     function renderMsgs() {
       const chat = chats.find(c => c.id === activeId) || chats[0];
       if (!chat) return;
+      const q = document.getElementById('searchInp').value.trim().replace(/^@/, '').toLowerCase();
       document.getElementById('chatTitle').textContent = chat.title;
-      document.getElementById('chatSub').textContent = chat.sub;
+      document.getElementById('chatSub').textContent = chat.sub + ' • ' + chat.msgs.length + ' сообщ.';
       renderAva(document.getElementById('chatAva'), chat.ava);
       const box = document.getElementById('msgsBox');
       box.innerHTML = chat.msgs.map(m => {
-        const safe = m.text.replace(/</g, '&lt;').replace(/@([a-zA-Z0-9_]+)/g, '<span class="vc-mention" data-m="$1">@$1</span>');
-        return '<div class="vc-msg ' + (m.out ? 'out' : 'in') + '">' + safe + '</div>';
+        const safe = highlightQuery(escapeHtml(m.text), q)
+          .replace(/@([a-zA-Z0-9_]+)/g, '<span class="vc-mention" data-m="$1">@$1</span>');
+        const hl = highlightMsgId && m.id === highlightMsgId ? ' highlight' : '';
+        return '<div class="vc-msg ' + (m.out ? 'out' : 'in') + hl + '" data-mid="' + m.id + '">' +
+          '<div class="vc-meta"><span>' + escapeHtml(m.a || 'Участник') + '</span><span>' + escapeHtml(m.t || '') + '</span></div>' +
+          '<div>' + safe + '</div></div>';
       }).join('');
+
+      if (highlightMsgId) {
+        const target = box.querySelector('[data-mid="' + highlightMsgId + '"]');
+        if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      }
       box.scrollTop = box.scrollHeight;
     }
 
     function renderNftLists() {
       const my = document.getElementById('myNftList');
-      my.innerHTML = owned.map((n, i) => '<div class="vc-row"><div><b>@' + n.h + '</b><div class="vc-chat-sub">' + (n.sale ? 'Продажа ' + n.sale + ' TON' : (n.eq ? 'Надет' : 'В коллекции')) + '</div></div><div style="display:flex;gap:4px;">' +
+      my.innerHTML = owned.map((n, i) => '<div class="vc-row"><div><b>@' + escapeHtml(n.h) + '</b><div class="vc-chat-sub">' + (n.sale ? 'Продажа ' + n.sale + ' TON' : (n.eq ? 'Надет' : 'В коллекции')) + '</div></div><div style="display:flex;gap:4px;">' +
         (!n.sale ? '<button class="vc-pill" data-eq="' + i + '">' + (n.eq ? '✓' : 'Надеть') + '</button>' : '') +
         '<button class="vc-pill" data-sale="' + i + '">' + (n.sale ? 'Снять' : 'Продать') + '</button></div></div>').join('');
       const mk = document.getElementById('marketList');
-      mk.innerHTML = market.map((m, i) => '<div class="vc-row"><b>@' + m.h + '</b><button class="vc-pill" data-buy="' + i + '">' + m.p + ' TON</button></div>').join('');
+      mk.innerHTML = market.map((m, i) => '<div class="vc-row"><b>@' + escapeHtml(m.h) + '</b><button class="vc-pill" data-buy="' + i + '">' + m.p + ' TON</button></div>').join('');
     }
 
     function showAuthErr(msg) {
@@ -488,9 +539,8 @@
     document.getElementById('hdrTonBtn').onclick = () => { syncUI(); renderNftLists(); document.getElementById('modalBox').classList.add('open'); document.querySelector('[data-pane="nft"]').click(); };
     document.getElementById('closeModalBtn').onclick = () => document.getElementById('modalBox').classList.remove('open');
     document.getElementById('backBtn').onclick = () => document.getElementById('mainBox').classList.remove('open');
-    document.getElementById('bannerBtn').onclick = () => { bannerIdx = (bannerIdx + 1) % BANNERS.length; syncUI(); saveAll(true); };
     document.getElementById('resetAvaBtn').onclick = () => { avatar = '__SVG__'; syncUI(); saveAll(true); };
-    document.getElementById('searchInp').oninput = renderChats;
+    document.getElementById('searchInp').oninput = () => { highlightMsgId = null; renderChats(); renderMsgs(); };
 
     document.querySelectorAll('.vc-tab[data-pane]').forEach(t => {
       t.onclick = () => {
@@ -513,24 +563,51 @@
       syncUI(); saveAll(true);
     };
 
-    document.getElementById('sendBtn').onclick = () => {
-      const inp = document.getElementById('msgInp'); const text = inp.value.trim(); if (!text) return;
-      const chat = chats.find(c => c.id === activeId);
-      chat.msgs.push({ a: (session && session.name) || 'Я', out: true, t: new Date().toTimeString().slice(0, 5), text });
-      inp.value = ''; renderMsgs(); renderChats(); saveAll(false);
-    };
-    document.getElementById('msgInp').onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('sendBtn').click(); };
+    function sendMessage() {
+      const inp = document.getElementById('msgInp');
+      const text = inp.value.trim();
+      if (!text) return;
+      const chat = chats.find(c => c.id === activeId) || chats[0];
+      if (!chat) return;
+      const time = new Date().toTimeString().slice(0, 5);
+      const author = (session && session.name) || 'Я';
+      highlightMsgId = null;
+      chat.msgs.push({ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), a: author, out: true, t: time, text });
+      inp.value = '';
+      renderMsgs(); renderChats(); saveAll(false);
+
+      if (chat.id !== 'mkt') {
+        const targetChatId = chat.id;
+        setTimeout(() => {
+          const target = chats.find(c => c.id === targetChatId);
+          if (!target) return;
+          target.msgs.push({
+            id: 'r_' + Date.now(),
+            a: 'Bot',
+            out: false,
+            t: new Date().toTimeString().slice(0, 5),
+            text: 'Принято: ' + text
+          });
+          if (activeId === targetChatId) renderMsgs();
+          renderChats();
+          saveAll(false);
+        }, 500);
+      }
+    }
+
+    document.getElementById('sendBtn').onclick = sendMessage;
+    document.getElementById('msgInp').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } };
 
     document.getElementById('createChBtn').onclick = () => {
       const title = document.getElementById('chNameInp').value.trim(); if (!title) return;
       const id = 'ch_' + Date.now();
-      chats.unshift({ id, title, ava: '📢', sub: 'Канал', pinned: false, msgs: [{ a: 'System', out: false, t: '19:00', text: 'Канал создан' }] });
-      activeId = id; document.getElementById('chNameInp').value = ''; renderChats(); renderMsgs(); saveAll(true);
+      chats.unshift({ id, title, ava: '📢', sub: 'Канал', pinned: false, msgs: [{ id: 'm_' + Date.now(), a: 'System', out: false, t: new Date().toTimeString().slice(0, 5), text: 'Канал создан' }] });
+      activeId = id; highlightMsgId = null; document.getElementById('chNameInp').value = ''; renderChats(); renderMsgs(); saveAll(true);
       document.getElementById('modalBox').classList.remove('open');
     };
 
     document.getElementById('pinBtn').onclick = () => { const c = chats.find(x => x.id === activeId); if (!c) return; c.pinned = !c.pinned; chats.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)); renderChats(); saveAll(true); };
-    document.getElementById('delBtn').onclick = () => { if (chats.length <= 1) return; chats = chats.filter(x => x.id !== activeId); activeId = chats[0].id; renderChats(); renderMsgs(); saveAll(true); };
+    document.getElementById('delBtn').onclick = () => { if (chats.length <= 1) return; chats = chats.filter(x => x.id !== activeId); activeId = chats[0].id; highlightMsgId = null; renderChats(); renderMsgs(); saveAll(true); };
 
     document.getElementById('mintBtn').onclick = () => {
       const h = document.getElementById('mintInp').value.trim().replace(/^@/, '');
