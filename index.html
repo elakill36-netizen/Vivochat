@@ -302,6 +302,75 @@
       50% { filter: brightness(1.55); transform: scale(1.02); }
     }
 
+
+    /* MEDIA ATTACHMENTS */
+    .msg-media-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 4px;
+      cursor: pointer;
+      object-fit: cover;
+    }
+    .msg-media-video {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 4px;
+      background: #000;
+    }
+    .msg-media-audio {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 210px;
+      max-width: 280px;
+      padding: 4px 2px;
+    }
+    .msg-media-audio audio {
+      width: 100%;
+      height: 36px;
+      border-radius: 99px;
+      outline: none;
+    }
+    .voice-rec-bar {
+      display: none;
+      flex: 1;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 92, 114, 0.16);
+      border: 1px solid rgba(255, 92, 114, 0.4);
+      border-radius: 20px;
+      padding: 8px 14px;
+      min-height: 42px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ff8a99;
+    }
+    .voice-rec-bar.active { display: flex; }
+    .rec-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--danger);
+      animation: recPulse 1s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .lightbox-overlay {
+      display: none; position: fixed; inset: 0; z-index: 400;
+      background: rgba(0, 0, 0, 0.92);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .lightbox-overlay.active { display: flex; }
+    .lightbox-overlay img {
+      max-width: 100%; max-height: 92dvh; border-radius: 12px; object-fit: contain;
+    }
+
     /* INPUT AREA */
     .reply-preview-bar {
       display: none; align-items: center; gap: 10px;
@@ -380,6 +449,143 @@
     .emoji-pick {
       width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--glass-border);
       background: rgba(255,255,255,0.06); font-size: 18px; cursor: pointer;
+    }
+
+
+    /* ENHANCED PROFILE PANEL */
+    .profile-modal-card {
+      padding: 0 !important;
+      overflow: hidden;
+      gap: 0 !important;
+    }
+    .profile-banner {
+      height: 112px;
+      background: linear-gradient(135deg, var(--accent) 0%, #ff7a52 100%);
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      padding: 14px;
+    }
+    .profile-banner .btn-icon {
+      background: rgba(0,0,0,0.32);
+      color: #fff;
+      backdrop-filter: blur(8px);
+    }
+    .profile-banner .btn-icon:hover {
+      background: rgba(0,0,0,0.52);
+    }
+    .profile-body {
+      padding: 0 22px 22px;
+      overflow-y: auto;
+      max-height: calc(88dvh - 112px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .profile-avatar-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -46px;
+      position: relative;
+      z-index: 2;
+      gap: 8px;
+    }
+    .profile-avatar-ring {
+      position: relative;
+      padding: 4px;
+      border-radius: 50%;
+      background: var(--glass-bg-strong);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .avatar-cam-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid #0f1626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.15s;
+    }
+    .avatar-cam-badge:hover { transform: scale(1.08); }
+    .profile-name-preview {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .profile-username-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--glass-border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .profile-username-pill:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .profile-section {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .profile-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+    }
+    .profile-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .profile-stat-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+    .profile-stat-num { font-size: 17px; font-weight: 800; color: #fff; }
+    .profile-stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .pref-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .toggle-pill {
+      padding: 5px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.08);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-pill.on {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
     }
 
     /* MOBILE BOTTOM NAV */
@@ -470,11 +676,11 @@
         </svg>
       </div>
       <div id="rail-avatar" class="avatar avatar-sm" style="cursor:pointer;" title="Профиль">😎</div>
-      <button class="rail-btn active" id="rail-chats" title="Чаты">💬</button>
-      <button class="rail-btn" id="rail-saved" title="Избранное">🔖</button>
-      <button class="rail-btn" id="rail-profile" title="Настройки профиля">⚙️</button>
+      <button class="rail-btn active" id="rail-chats" title="Чаты"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+      <button class="rail-btn" id="rail-saved" title="Избранное"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></button>
+      <button class="rail-btn" id="rail-profile" title="Настройки профиля"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <div class="rail-spacer"></div>
-      <button class="rail-btn" id="rail-logout" title="Выйти">🚪</button>
+      <button class="rail-btn" id="rail-logout" title="Выйти"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
     </aside>
 
     <!-- Sidebar -->
@@ -488,11 +694,11 @@
           </svg>
           VivoChat
         </div>
-        <button class="btn-icon" id="open-profile-top" title="Профиль">👤</button>
+        <button class="btn-icon" id="open-profile-top" title="Профиль"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
       </div>
 
       <div class="search-box">
-        <span class="search-icon">🔍</span>
+        <span class="search-icon" style="display:flex;align-items:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
         <input id="global-search" class="input" type="text" placeholder="Поиск по @username, имени, email..." />
       </div>
 
@@ -519,13 +725,13 @@
 
       <div id="active-chat" style="display:none; flex-direction:column; height:100%;">
         <div class="chat-header">
-          <button class="btn-icon back-btn" id="back-to-chats">←</button>
+          <button class="btn-icon back-btn" id="back-to-chats"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
           <div id="chat-header-avatar" class="avatar avatar-sm">👤</div>
           <div class="chat-header-info" id="open-peer-profile">
             <div id="chat-header-name" class="chat-header-name">Пользователь</div>
             <div id="chat-header-sub" class="chat-header-sub">в сети</div>
           </div>
-          <button class="btn-icon" id="clear-chat-btn" title="Очистить чат">🗑️</button>
+          <button class="btn-icon" id="clear-chat-btn" title="Очистить чат"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
         </div>
 
         <div id="pinned-bar" class="pinned-bar">
@@ -544,105 +750,166 @@
 
         <div class="composer">
           <div id="emoji-picker" class="emoji-picker"></div>
-          <button class="btn-icon" id="emoji-toggle-btn" type="button">😊</button>
+          <button class="btn-icon" id="emoji-toggle-btn" type="button" title="Эмодзи"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
+          <label class="btn-icon" id="attach-media-btn" title="Фото или видео" style="cursor:pointer;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            <input id="media-file-input" type="file" accept="image/*,video/*" style="display:none;" />
+          </label>
           <textarea id="msg-input" rows="1" placeholder="Сообщение..."></textarea>
-          <button class="btn btn-primary btn-icon" id="send-btn" type="button" style="border-radius:50%; width:42px; height:42px; color:#fff;">➤</button>
+          <div id="voice-rec-bar" class="voice-rec-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="rec-dot"></span>
+              <span id="voice-rec-timer">0:00</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-sm" id="voice-cancel-btn" type="button" style="padding:4px 10px;font-size:12px;">Отмена</button>
+              <button class="btn btn-primary btn-sm" id="voice-stop-send-btn" type="button" style="padding:4px 10px;font-size:12px;">Отправить</button>
+            </div>
+          </div>
+          <button class="btn-icon" id="voice-btn" type="button" title="Голосовое сообщение"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+          <button class="btn btn-primary btn-icon" id="send-btn" type="button" style="border-radius:50%; width:42px; height:42px; color:#fff;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
         </div>
       </div>
     </main>
 
     <!-- Mobile Bottom Nav -->
     <nav class="mobile-nav">
-      <button class="mobile-nav-btn active" id="mob-chats"><span>💬</span>Чаты</button>
-      <button class="mobile-nav-btn" id="mob-saved"><span>🔖</span>Избранное</button>
-      <button class="mobile-nav-btn" id="mob-profile"><span>👤</span>Профиль</button>
+      <button class="mobile-nav-btn active" id="mob-chats"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Чаты</button>
+      <button class="mobile-nav-btn" id="mob-saved"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg></span>Избранное</button>
+      <button class="mobile-nav-btn" id="mob-profile"><span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Профиль</button>
     </nav>
   </div>
 
   <!-- MY PROFILE MODAL -->
   <div id="profile-modal" class="modal-overlay">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">Мой профиль</div>
-        <button class="btn-icon" data-close="profile-modal">✕</button>
+    <div class="modal-card profile-modal-card">
+      <div class="profile-banner" id="profile-banner-bg">
+        <button class="btn-icon" data-close="profile-modal" title="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div class="profile-hero">
-        <div id="profile-avatar-preview" class="avatar avatar-lg">😎</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-          <label class="btn btn-sm" style="cursor:pointer;">
-            📷 Загрузить фото
-            <input id="avatar-file-input" type="file" accept="image/*" style="display:none;" />
-          </label>
-          <button class="btn btn-sm" id="remove-avatar-photo" type="button">Сбросить фото</button>
+      <div class="profile-body">
+        <div class="profile-avatar-stage">
+          <div class="profile-avatar-ring">
+            <div id="profile-avatar-preview" class="avatar avatar-lg">😎</div>
+            <label class="avatar-cam-badge" title="Загрузить фото">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <input id="avatar-file-input" type="file" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <div id="prof-preview-name" class="profile-name-preview">Мой профиль</div>
+          <button type="button" class="profile-username-pill" id="copy-my-username-btn">
+            <span id="prof-preview-username">@username</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <div class="profile-stats-row" style="width:100%; margin-top:4px;">
+            <div class="profile-stat-box">
+              <div class="profile-stat-num" id="stat-chats-count">0</div>
+              <div class="profile-stat-lbl">Чатов</div>
+            </div>
+            <div class="profile-stat-box">
+              <div class="profile-stat-num" id="stat-pinned-count">0</div>
+              <div class="profile-stat-lbl">Закреплено</div>
+            </div>
+            <div class="profile-stat-box">
+              <div class="profile-stat-num" id="stat-status-badge">Online</div>
+              <div class="profile-stat-lbl">Статус</div>
+            </div>
+          </div>
         </div>
-        <div class="emoji-grid" id="profile-emoji-grid"></div>
-      </div>
 
-      <div>
-        <label class="field-label">Отображаемое имя</label>
-        <input id="prof-name" class="input" type="text" placeholder="Ваше имя" />
-      </div>
-      <div>
-        <label class="field-label">@username (уникальный логин)</label>
-        <input id="prof-username" class="input" type="text" placeholder="username" />
-      </div>
-      <div>
-        <label class="field-label">О себе / Статус</label>
-        <input id="prof-bio" class="input" type="text" placeholder="Например: В сети и готов общаться" />
-      </div>
-      <div>
-        <label class="field-label">Статус присутствия</label>
-        <select id="prof-status" class="input">
-          <option value="В сети">🟢 В сети</option>
-          <option value="Не беспокоить">⛔ Не беспокоить</option>
-          <option value="Отошёл">🌙 Отошёл</option>
-          <option value="Скрыт">⚪ Скрыт</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label">Акцентный цвет интерфейса</label>
-        <div class="accent-row" id="accent-row">
-          <button class="accent-swatch active" data-color="#7c5cff" style="background:#7c5cff;"></button>
-          <button class="accent-swatch" data-color="#0ea5e9" style="background:#0ea5e9;"></button>
-          <button class="accent-swatch" data-color="#10b981" style="background:#10b981;"></button>
-          <button class="accent-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
-          <button class="accent-swatch" data-color="#ff7a52" style="background:#ff7a52;"></button>
+        <div class="profile-section">
+          <div class="profile-section-title">Быстрый выбор аватара</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="emoji-grid" id="profile-emoji-grid"></div>
+            <button class="btn btn-sm" id="remove-avatar-photo" type="button">Сбросить фото</button>
+          </div>
         </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <span style="font-size:13px; color:var(--text-muted);">Размер шрифта чата</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm" id="font-normal">Обычный</button>
-          <button class="btn btn-sm" id="font-large">Крупный</button>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:13px; color:var(--text-muted);">Звук уведомлений</span>
-        <button class="btn btn-sm" id="sound-toggle-btn">Вкл</button>
-      </div>
 
-      <button class="btn btn-primary" id="save-profile-btn" style="padding:13px;">Сохранить изменения</button>
-      <button class="btn btn-danger btn-sm" id="logout-btn-modal">Выйти из аккаунта</button>
+        <div class="profile-section">
+          <div class="profile-section-title">Личные данные</div>
+          <div>
+            <label class="field-label">Отображаемое имя</label>
+            <input id="prof-name" class="input" type="text" placeholder="Ваше имя" />
+          </div>
+          <div>
+            <label class="field-label">@username (уникальный логин)</label>
+            <input id="prof-username" class="input" type="text" placeholder="username" />
+          </div>
+          <div>
+            <label class="field-label">О себе / Статус</label>
+            <input id="prof-bio" class="input" type="text" placeholder="Например: В сети и готов общаться" />
+          </div>
+          <div>
+            <label class="field-label">Статус присутствия</label>
+            <select id="prof-status" class="input">
+              <option value="В сети">В сети</option>
+              <option value="Не беспокоить">Не беспокоить</option>
+              <option value="Отошёл">Отошёл</option>
+              <option value="Скрыт">Скрыт</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-section-title">Оформление и звук</div>
+          <div>
+            <label class="field-label">Акцентный цвет интерфейса</label>
+            <div class="accent-row" id="accent-row">
+              <button class="accent-swatch active" data-color="#7c5cff" style="background:#7c5cff;"></button>
+              <button class="accent-swatch" data-color="#0ea5e9" style="background:#0ea5e9;"></button>
+              <button class="accent-swatch" data-color="#10b981" style="background:#10b981;"></button>
+              <button class="accent-swatch" data-color="#ec4899" style="background:#ec4899;"></button>
+              <button class="accent-swatch" data-color="#ff7a52" style="background:#ff7a52;"></button>
+            </div>
+          </div>
+          <div class="pref-row">
+            <span style="color:var(--text-muted);">Размер шрифта чата</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" id="font-normal">Обычный</button>
+              <button class="btn btn-sm" id="font-large">Крупный</button>
+            </div>
+          </div>
+          <div class="pref-row">
+            <span style="color:var(--text-muted);">Звук уведомлений</span>
+            <button class="toggle-pill on" id="sound-toggle-btn">Вкл</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="save-profile-btn" style="padding:13px;">Сохранить изменения</button>
+        <button class="btn btn-danger btn-sm" id="logout-btn-modal" style="padding:10px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Выйти из аккаунта
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- PEER PROFILE MODAL -->
   <div id="peer-modal" class="modal-overlay">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">Профиль</div>
-        <button class="btn-icon" data-close="peer-modal">✕</button>
+    <div class="modal-card profile-modal-card">
+      <div class="profile-banner">
+        <button class="btn-icon" data-close="peer-modal" title="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div class="profile-hero">
-        <div id="peer-avatar" class="avatar avatar-lg">👤</div>
-        <div id="peer-name" style="font-size:20px; font-weight:800;">Имя</div>
-        <button class="btn btn-sm" id="peer-username-btn">@username</button>
-        <div id="peer-status" style="font-size:13px; color:var(--text-muted);">🟢 В сети</div>
-        <div id="peer-bio" style="font-size:14px; color:var(--text-main); margin-top:4px;"></div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-primary" style="flex:1;" data-close="peer-modal">Написать</button>
-        <button class="btn btn-danger" id="peer-clear-btn">Очистить чат</button>
+      <div class="profile-body">
+        <div class="profile-avatar-stage">
+          <div class="profile-avatar-ring">
+            <div id="peer-avatar" class="avatar avatar-lg">👤</div>
+          </div>
+          <div id="peer-name" class="profile-name-preview">Имя</div>
+          <button class="profile-username-pill" id="peer-username-btn">@username</button>
+          <div id="peer-status" style="font-size:13px; color:var(--text-muted); margin-top:2px;">В сети</div>
+        </div>
+        <div class="profile-section" id="peer-bio-wrap">
+          <div class="profile-section-title">О себе</div>
+          <div id="peer-bio" style="font-size:14px; color:var(--text-main);"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary" style="flex:1; padding:12px;" data-close="peer-modal">Написать</button>
+          <button class="btn btn-danger" id="peer-clear-btn">Очистить</button>
+        </div>
       </div>
     </div>
   </div>
@@ -660,6 +927,11 @@
     </div>
   </div>
 
+  <!-- IMAGE LIGHTBOX -->
+  <div id="lightbox" class="lightbox-overlay">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import {
@@ -670,6 +942,9 @@
       getFirestore, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
       collection, query, where, orderBy, limit, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import {
+      getStorage, ref as storageRef, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBzwBdVGVS8eZ97vcqRFQT9Ouj19-mArIw",
@@ -685,6 +960,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const storage = getStorage(app);
 
     let currentUser = null;
     let myProfile = null;
@@ -742,6 +1018,7 @@
       const fs = localStorage.getItem("vivo_fontsize") || "15px";
       document.documentElement.style.setProperty("--msg-font-size", fs);
       $("sound-toggle-btn").textContent = soundEnabled ? "Вкл" : "Выкл";
+      $("sound-toggle-btn").classList.toggle("on", soundEnabled);
     }
     applyPrefs();
 
@@ -1104,9 +1381,43 @@
             rq.textContent = m.replyToText;
             bubble.appendChild(rq);
           }
-          const txt = document.createElement("div");
-          txt.textContent = m.text;
-          bubble.appendChild(txt);
+          if (m.mediaType === "image" && m.mediaUrl) {
+            const img = document.createElement("img");
+            img.src = m.mediaUrl;
+            img.className = "msg-media-img";
+            img.loading = "lazy";
+            img.addEventListener("click", (e) => {
+              e.stopPropagation();
+              $("lightbox-img").src = m.mediaUrl;
+              $("lightbox").classList.add("active");
+            });
+            bubble.appendChild(img);
+          } else if (m.mediaType === "video" && m.mediaUrl) {
+            const vid = document.createElement("video");
+            vid.src = m.mediaUrl;
+            vid.className = "msg-media-video";
+            vid.controls = true;
+            vid.playsInline = true;
+            vid.preload = "metadata";
+            vid.addEventListener("click", (e) => e.stopPropagation());
+            bubble.appendChild(vid);
+          } else if (m.mediaType === "audio" && m.mediaUrl) {
+            const wrap = document.createElement("div");
+            wrap.className = "msg-media-audio";
+            const aud = document.createElement("audio");
+            aud.src = m.mediaUrl;
+            aud.controls = true;
+            aud.preload = "metadata";
+            aud.addEventListener("click", (e) => e.stopPropagation());
+            wrap.appendChild(aud);
+            bubble.appendChild(wrap);
+          }
+
+          if (m.text && (!m.mediaType || (m.text !== "📷 Фото" && m.text !== "🎬 Видео" && m.text !== "🎤 Голосовое"))) {
+            const txt = document.createElement("div");
+            txt.textContent = m.text;
+            bubble.appendChild(txt);
+          }
 
           const meta = document.createElement("div");
           meta.className = "msg-meta";
@@ -1209,6 +1520,213 @@
         e.preventDefault();
         sendMessage();
       }
+    });
+
+
+    // LIGHTBOX CLOSE
+    $("lightbox").addEventListener("click", () => $("lightbox").classList.remove("active"));
+
+    // COMPRESS IMAGE TO DATA URL (fallback if Storage isn't enabled)
+    function compressImageToDataUrl(file, maxSize = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+            else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sendMediaMessage(mediaType, mediaUrl, labelText) {
+      if (!activeChatId) return;
+      const payload = {
+        text: labelText,
+        mediaType,
+        mediaUrl,
+        senderId: currentUser.uid,
+        createdAt: serverTimestamp(),
+        reactions: {}
+      };
+      if (replyTo) {
+        payload.replyToId = replyTo.id;
+        payload.replyToText = replyTo.text.slice(0, 80);
+      }
+      cancelReply();
+      await addDoc(collection(db, "chats", activeChatId, "messages"), payload);
+      await setDoc(doc(db, "chats", activeChatId), {
+        lastMessage: labelText,
+        lastSenderId: currentUser.uid,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    async function uploadBlobToStorage(blob, folder, ext) {
+      const path = `chats/${activeChatId}/${folder}_${Date.now()}.${ext}`;
+      const r = storageRef(storage, path);
+      await uploadBytes(r, blob);
+      return await getDownloadURL(r);
+    }
+
+    // PHOTO / VIDEO UPLOAD
+    $("media-file-input").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || !activeChatId) return;
+
+      const isImage = file.type.startsWith("image/");
+      const isVideo = file.type.startsWith("video/");
+      if (!isImage && !isVideo) {
+        showToast("Поддерживаются только фото и видео");
+        return;
+      }
+
+      if (isImage) {
+        showToast("Отправка фото...");
+        try {
+          let url = "";
+          try {
+            url = await uploadBlobToStorage(file, "img", (file.name.split(".").pop() || "jpg"));
+          } catch (_) {
+            // Fallback: compressed base64 inside Firestore (works even without Firebase Storage)
+            url = await compressImageToDataUrl(file, 900, 0.7);
+          }
+          await sendMediaMessage("image", url, "📷 Фото");
+          showToast("Фото отправлено");
+        } catch (err) {
+          console.error(err);
+          showToast("Ошибка отправки фото");
+        }
+      } else if (isVideo) {
+        if (file.size > 25 * 1024 * 1024) {
+          showToast("Видео слишком большое (макс. 25 МБ)");
+          return;
+        }
+        showToast("Загрузка видео...");
+        try {
+          const ext = (file.name.split(".").pop() || "mp4");
+          const url = await uploadBlobToStorage(file, "vid", ext);
+          await sendMediaMessage("video", url, "🎬 Видео");
+          showToast("Видео отправлено");
+        } catch (err) {
+          console.error(err);
+          showToast("Для видео включите Firebase Storage в консоли");
+        }
+      }
+    });
+
+    // VOICE RECORDING
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recTimerInterval = null;
+    let recSeconds = 0;
+    let recCancelled = false;
+
+    function updateRecTimer() {
+      recSeconds++;
+      const m = Math.floor(recSeconds / 60);
+      const s = String(recSeconds % 60).padStart(2, "0");
+      $("voice-rec-timer").textContent = `${m}:${s}`;
+    }
+
+    function resetVoiceUI() {
+      clearInterval(recTimerInterval);
+      recSeconds = 0;
+      $("voice-rec-timer").textContent = "0:00";
+      $("voice-rec-bar").classList.remove("active");
+      $("msg-input").style.display = "";
+      $("emoji-toggle-btn").style.display = "";
+      $("attach-media-btn").style.display = "";
+      $("voice-btn").style.display = "";
+      $("send-btn").style.display = "";
+    }
+
+    $("voice-btn").addEventListener("click", async () => {
+      if (!activeChatId) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Браузер не поддерживает запись голоса");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        recCancelled = false;
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm")
+          ? "audio/webm"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          if (recCancelled || audioChunks.length === 0) return;
+
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const ext = (blob.type.includes("mp4") || blob.type.includes("aac")) ? "m4a" : "webm";
+          showToast("Отправка голосового...");
+          try {
+            let url = "";
+            try {
+              url = await uploadBlobToStorage(blob, "voice", ext);
+            } catch (_) {
+              // Fallback to base64 if Storage isn't enabled (for short voice clips)
+              if (blob.size > 650 * 1024) {
+                showToast("Включите Firebase Storage для длинных голосовых");
+                return;
+              }
+              url = await new Promise((res, rej) => {
+                const fr = new FileReader();
+                fr.onload = () => res(fr.result);
+                fr.onerror = rej;
+                fr.readAsDataURL(blob);
+              });
+            }
+            await sendMediaMessage("audio", url, "🎤 Голосовое");
+            showToast("Голосовое отправлено");
+          } catch (err) {
+            console.error(err);
+            showToast("Ошибка отправки голосового");
+          }
+        };
+
+        mediaRecorder.start();
+        $("msg-input").style.display = "none";
+        $("emoji-toggle-btn").style.display = "none";
+        $("attach-media-btn").style.display = "none";
+        $("voice-btn").style.display = "none";
+        $("send-btn").style.display = "none";
+        $("voice-rec-bar").classList.add("active");
+        recTimerInterval = setInterval(updateRecTimer, 1000);
+      } catch (err) {
+        console.error(err);
+        showToast("Разрешите доступ к микрофону");
+      }
+    });
+
+    $("voice-cancel-btn").addEventListener("click", () => {
+      recCancelled = true;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      resetVoiceUI();
+    });
+
+    $("voice-stop-send-btn").addEventListener("click", () => {
+      recCancelled = false;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      resetVoiceUI();
     });
 
     // EMOJI PICKER
@@ -1359,8 +1877,17 @@
       $("prof-username").value = myProfile.username || "";
       $("prof-bio").value = myProfile.bio || "";
       $("prof-status").value = myProfile.status || "В сети";
+      $("prof-preview-name").textContent = myProfile.displayName || "Мой профиль";
+      $("prof-preview-username").textContent = "@" + (myProfile.username || "user");
+      $("stat-chats-count").textContent = chatsData.length;
+      $("stat-pinned-count").textContent = pinnedChatIds.length;
+      $("stat-status-badge").textContent = (myProfile.status || "В сети") === "В сети" ? "Online" : (myProfile.status || "—");
       $("profile-modal").classList.add("active");
     }
+    $("copy-my-username-btn").addEventListener("click", () => {
+      navigator.clipboard.writeText($("prof-preview-username").textContent);
+      showToast("@username скопирован");
+    });
 
     $("save-profile-btn").addEventListener("click", async () => {
       const displayName = $("prof-name").value.trim() || "Пользователь";
