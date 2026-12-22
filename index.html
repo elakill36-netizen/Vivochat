@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vivochat — Профиль и NFT</title>
+  <title>Vivochat — Чаты, Профиль, Mini Fragment</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,40 +12,386 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    :root {
+      --bg-dark: #090c16;
+      --bg-panel: #121626;
+      --bg-card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #7c5cff;
+      --accent-2: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #8f98b2;
+      --online: #22c55e;
+      --busy: #ef4444;
+      --away: #f59e0b;
+    }
+
     body {
-      background: #090c16;
-      color: #fff;
+      background: var(--bg-dark);
+      color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ВЕРХНЯЯ ПАНЕЛЬ */
+    .vc-header {
+      height: 58px;
+      padding: 0 14px;
+      background: rgba(18, 22, 38, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .vc-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vc-logo {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .vc-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vc-ton-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vc-profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .vc-mini-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #8b68f7;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 15px;
+      position: relative;
     }
 
+    .vc-status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid #121626;
+      background: var(--online);
+    }
+
+    /* ОСНОВНОЙ ЭКРАН (ЧАТЫ) */
+    .vc-main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .vc-sidebar {
+      width: 100%;
+      max-width: 360px;
+      background: #0d111e;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .vc-search-box {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .vc-search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .vc-chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .vc-chat-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+      margin-bottom: 3px;
+    }
+
+    .vc-chat-item:hover, .vc-chat-item.active {
+      background: rgba(124, 92, 255, 0.16);
+    }
+
+    .vc-chat-ava {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .vc-chat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vc-chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .vc-chat-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vc-chat-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .vc-chat-last {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ОКНО ЧАТА */
+    .vc-chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top right, rgba(124, 92, 255, 0.08), transparent 45%), #090c16;
+      height: 100%;
+    }
+
+    .vc-chat-header {
+      height: 54px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 22, 38, 0.65);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .vc-back-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      padding-right: 4px;
+    }
+
+    .vc-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vc-msg {
+      max-width: 80%;
+      padding: 9px 13px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .vc-msg.in {
+      align-self: flex-start;
+      background: #171c30;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .vc-msg.out {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #6d4aff, #9333ea);
+      border-bottom-right-radius: 4px;
+    }
+
+    .vc-msg-author {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a78bfa;
+      margin-bottom: 3px;
+    }
+
+    .vc-msg-meta {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.55);
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    /* КЛИКАБЕЛЬНЫЕ @ЮЗЕРНЕЙМЫ (КАК В TG) */
+    .vc-mention {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .vc-mention:hover {
+      text-decoration: underline;
+    }
+
+    .vc-input-bar {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(18, 22, 38, 0.85);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .vc-msg-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0c101d;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .vc-send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #7c5cff, #38bdf8);
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* МОБИЛЬНАЯ АДАПТАЦИЯ */
+    @media (max-width: 720px) {
+      .vc-sidebar { max-width: 100%; }
+      .vc-chat-area {
+        position: absolute;
+        inset: 0;
+        transform: translateX(100%);
+        transition: transform 0.22s ease;
+        z-index: 15;
+      }
+      .vc-main.chat-open .vc-chat-area {
+        transform: translateX(0);
+      }
+      .vc-back-btn { display: inline-block; }
+    }
+
+    /* ===== МОДАЛЬНОЕ ОКНО ПРОФИЛЯ / NFT / ADMIN ===== */
     .vc-modal-overlay {
       position: fixed;
       inset: 0;
       background: rgba(5, 8, 18, 0.78);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       z-index: 9999;
-      padding: 16px;
+      padding: 14px;
+    }
+
+    .vc-modal-overlay.open {
+      display: flex;
     }
 
     .vc-modal {
       width: 100%;
-      max-width: 400px;
-      max-height: 90vh;
+      max-width: 420px;
+      max-height: 92vh;
       background: #121626;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
       border-radius: 26px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
 
     .vc-modal-scroll {
@@ -54,52 +400,44 @@
       padding-bottom: 20px;
     }
 
-    /* БАННЕР — строго ниже аватара */
     .vc-banner {
       position: relative;
-      height: 112px;
+      height: 108px;
       background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #fb7185 100%);
       z-index: 1;
-      flex-shrink: 0;
     }
 
     .vc-close-btn {
       position: absolute;
-      top: 14px;
-      right: 14px;
+      top: 12px;
+      right: 12px;
       width: 34px;
       height: 34px;
       border-radius: 50%;
       border: none;
-      background: rgba(0, 0, 0, 0.32);
+      background: rgba(0, 0, 0, 0.35);
       backdrop-filter: blur(8px);
       color: #fff;
       font-size: 18px;
-      line-height: 1;
       cursor: pointer;
       z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .vc-banner-edit {
       position: absolute;
-      top: 14px;
-      left: 14px;
+      top: 12px;
+      left: 12px;
       padding: 6px 12px;
       border-radius: 999px;
       border: none;
-      background: rgba(0, 0, 0, 0.32);
+      background: rgba(0, 0, 0, 0.35);
       backdrop-filter: blur(8px);
       color: #fff;
       font-size: 12px;
-      font-weight: 500;
       cursor: pointer;
       z-index: 10;
     }
 
-    /* ШАПКА ПРОФИЛЯ С АВАТАРОМ — z-index ВЫШЕ баннера */
     .vc-profile-head {
       position: relative;
       z-index: 5;
@@ -126,7 +464,6 @@
       align-items: center;
       justify-content: center;
       font-size: 44px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       user-select: none;
     }
 
@@ -140,17 +477,20 @@
       border: 3px solid #121626;
       background: #7c5cff;
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .vc-name {
-      margin: 10px 0 4px;
-      font-size: 22px;
+      margin: 8px 0 4px;
+      font-size: 21px;
       font-weight: 700;
+    }
+
+    .vc-status-badge {
+      font-size: 12px;
+      color: #a9b1c6;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -166,7 +506,6 @@
       color: #a9b1c6;
       font-size: 13px;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .vc-username-pill.is-nft {
@@ -183,15 +522,14 @@
       border-radius: 999px;
       background: linear-gradient(135deg, #38bdf8, #a855f7);
       color: #fff;
-      letter-spacing: 0.04em;
     }
 
-    /* ВКЛАДКИ (4 шт.) */
+    /* ВКЛАДКИ */
     .vc-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      margin: 16px 14px 0;
+      margin: 14px 14px 0;
       padding: 4px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.05);
@@ -200,64 +538,33 @@
     .vc-tab {
       border: none;
       background: transparent;
-      color: #8f98b2;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 9px 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 9px 2px;
       border-radius: 10px;
       cursor: pointer;
-      transition: 0.2s;
-      white-space: nowrap;
     }
 
     .vc-tab.active {
       background: #232a42;
       color: #fff;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
     .vc-tab-content {
       display: none;
-      padding: 16px 18px 0;
+      padding: 14px 16px 0;
     }
 
     .vc-tab-content.active {
       display: block;
     }
 
-    /* СТАТИСТИКА */
-    .vc-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .vc-stat {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 12px 6px;
-      text-align: center;
-    }
-
-    .vc-stat strong {
-      display: block;
-      font-size: 18px;
-      margin-bottom: 2px;
-    }
-
-    .vc-stat span {
-      font-size: 11px;
-      color: #8f98b2;
-    }
-
-    /* КАРТОЧКИ */
     .vc-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 12px;
     }
 
@@ -265,100 +572,42 @@
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.06em;
-      color: #8f98b2;
+      color: var(--text-muted);
       text-transform: uppercase;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    /* БАЛАНС TON ДЛЯ NFT */
-    .vc-balance-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(124, 92, 255, 0.18));
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-    }
-
-    .vc-balance-val {
-      font-size: 19px;
-      font-weight: 800;
-      color: #e0f2fe;
-    }
-
-    .vc-balance-sub {
-      font-size: 11px;
-      color: #93c5fd;
-    }
-
-    .vc-btn-mini {
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: none;
-      background: rgba(56, 189, 248, 0.25);
-      color: #e0f2fe;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* ВЫБОР ЭМОДЗИ-АВАТАРА */
-    .vc-emoji-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .vc-emoji-btn {
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.05);
-      font-size: 20px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .vc-emoji-btn:hover {
-      background: rgba(139, 92, 246, 0.28);
-      transform: scale(1.06);
-    }
-
-    /* ИНПУТЫ И КНОПКИ */
     .vc-label {
       display: block;
       font-size: 12px;
-      color: #8f98b2;
-      margin-bottom: 6px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
     }
 
     .vc-input {
       width: 100%;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
       background: #0c101d;
       color: #fff;
       font-size: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       outline: none;
     }
 
     .vc-input:focus {
-      border-color: #7c5cff;
+      border-color: var(--accent);
     }
 
     .vc-btn {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 12px;
       border: none;
       background: linear-gradient(135deg, #7c5cff, #a855f7);
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -368,50 +617,37 @@
       color: #e2e8f0;
     }
 
-    /* ПЕРЕКЛЮЧАТЕЛИ В НАСТРОЙКАХ */
-    .vc-setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 14px;
+    .vc-btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
-    .vc-setting-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
+    .vc-emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
-    .vc-channel-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      margin-top: 8px;
-      font-size: 13px;
+    .vc-emoji-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 19px;
+      cursor: pointer;
     }
 
-    .vc-channel-badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(124, 92, 255, 0.25);
-      color: #c4b5fd;
-    }
-
-    /* NFT КАРТОЧКИ */
     .vc-nft-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      border-radius: 14px;
+      padding: 10px;
+      border-radius: 13px;
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
       margin-top: 8px;
     }
 
@@ -420,70 +656,143 @@
       border-color: rgba(56, 189, 248, 0.35);
     }
 
-    .vc-nft-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
     .vc-nft-handle {
       font-size: 14px;
       font-weight: 700;
-      color: #fff;
+      color: #60a5fa;
     }
 
-    .vc-nft-rarity {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+    .vc-nft-sub {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    .rarity-legendary { color: #fbbf24; }
-    .rarity-epic { color: #c084fc; }
-    .rarity-rare { color: #38bdf8; }
+    .vc-nft-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
 
-    .vc-nft-btn {
-      padding: 7px 11px;
-      border-radius: 10px;
+    .vc-pill-btn {
+      padding: 6px 9px;
+      border-radius: 9px;
       border: none;
       background: linear-gradient(135deg, #0ea5e9, #7c5cff);
       color: #fff;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .vc-nft-btn.equipped {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.4);
+    .vc-pill-btn.green {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .vc-pill-btn.orange {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .vc-status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .vc-status-opt {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .vc-status-opt.active {
+      border-color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.14);
     }
   </style>
 </head>
 <body>
 
-  <button class="vc-btn" style="width:auto; padding:12px 24px;" onclick="document.getElementById('vcProfileModal').style.display='flex'">
-    Открыть профиль
-  </button>
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <header class="vc-header">
+    <div class="vc-header-left">
+      <div class="vc-logo">Vivochat</div>
+    </div>
+    <div class="vc-header-right">
+      <div class="vc-ton-chip" onclick="vcOpenModal('nft')">
+        💎 <span id="headerTon">0</span> TON
+      </div>
+      <div class="vc-profile-trigger" onclick="vcOpenModal('profile')">
+        <div class="vc-mini-avatar">
+          <span id="headerAvatar">😎</span>
+          <span class="vc-status-dot" id="headerStatusDot"></span>
+        </div>
+        <span id="headerName">Admin</span>
+      </div>
+    </div>
+  </header>
 
+  <!-- ОСНОВНОЙ ЭКРАН -->
+  <div class="vc-main" id="vcMain">
+    <!-- СПИСОК ЧАТОВ -->
+    <aside class="vc-sidebar">
+      <div class="vc-search-box">
+        <input class="vc-search-input" id="vcSearchChat" placeholder="Поиск чатов и каналов..." oninput="vcRenderChats()">
+      </div>
+      <div class="vc-chat-list" id="vcChatList"></div>
+    </aside>
+
+    <!-- ОКНО СООБЩЕНИЙ -->
+    <section class="vc-chat-area">
+      <div class="vc-chat-header">
+        <button class="vc-back-btn" onclick="vcCloseChatMobile()">←</button>
+        <div class="vc-chat-ava" id="activeChatAva" style="width:36px;height:36px;font-size:18px;">💬</div>
+        <div style="flex:1;min-width:0;">
+          <div class="vc-chat-title" id="activeChatTitle">Vivochat Official</div>
+          <div class="vc-chat-last" id="activeChatSub">Общий чат • Нажми на @юз для покупки</div>
+        </div>
+      </div>
+
+      <div class="vc-messages" id="vcMessages"></div>
+
+      <div class="vc-input-bar">
+        <input class="vc-msg-input" id="vcMsgInput" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') vcSendMessage()">
+        <button class="vc-send-btn" onclick="vcSendMessage()">➤</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ / MINI FRAGMENT / КАНАЛЫ / ADMIN -->
   <div class="vc-modal-overlay" id="vcProfileModal">
     <div class="vc-modal">
       <div class="vc-modal-scroll">
-        <!-- Баннер -->
         <div class="vc-banner" id="vcBanner">
           <button class="vc-banner-edit" onclick="vcCycleBanner()">🎨 Баннер</button>
-          <button class="vc-close-btn" onclick="document.getElementById('vcProfileModal').style.display='none'">×</button>
+          <button class="vc-close-btn" onclick="vcCloseModal()">×</button>
         </div>
 
-        <!-- Шапка профиля (поверх баннера) -->
         <div class="vc-profile-head">
           <div class="vc-avatar-wrap">
             <div class="vc-avatar" id="vcAvatar">😎</div>
             <button class="vc-avatar-cam" onclick="vcNextEmoji()">📷</button>
           </div>
           <h2 class="vc-name" id="vcDisplayName">Admin</h2>
+          <div class="vc-status-badge">
+            <span id="vcStatusEmoji">🟢</span>
+            <span id="vcStatusText">Online</span>
+          </div>
           <div class="vc-username-pill" id="vcUsernamePill" onclick="vcCopyUsername()">
             <span id="vcUsernameText">@admin</span>
             <span id="vcNftBadge" class="vc-nft-tag" style="display:none;">NFT</span>
@@ -491,99 +800,72 @@
           </div>
         </div>
 
-        <!-- Вкладки -->
         <div class="vc-tabs">
-          <button class="vc-tab active" onclick="vcSwitchTab('profile', this)">Профиль</button>
-          <button class="vc-tab" onclick="vcSwitchTab('nft', this)">💎 NFT</button>
-          <button class="vc-tab" onclick="vcSwitchTab('settings', this)">Настройки</button>
-          <button class="vc-tab" onclick="vcSwitchTab('channels', this)">Каналы</button>
+          <button class="vc-tab active" data-tab="profile" onclick="vcSwitchTab('profile', this)">Профиль</button>
+          <button class="vc-tab" data-tab="nft" onclick="vcSwitchTab('nft', this)">💎 Fragment</button>
+          <button class="vc-tab" data-tab="channels" onclick="vcSwitchTab('channels', this)">Каналы</button>
+          <button class="vc-tab" data-tab="admin" onclick="vcSwitchTab('admin', this)">⚙ Admin</button>
         </div>
 
-        <!-- ВКЛАДКА 1: ПРОФИЛЬ -->
+        <!-- ВКЛАДКА 1: ПРОФИЛЬ И СТАТУСЫ -->
         <div class="vc-tab-content active" id="tab-profile">
-          <div class="vc-stats">
-            <div class="vc-stat"><strong id="vcChatsCount">1</strong><span>Чатов</span></div>
-            <div class="vc-stat"><strong id="vcNftStatCount">0</strong><span>NFT юзов</span></div>
-            <div class="vc-stat"><strong>Online</strong><span>Статус</span></div>
+          <div class="vc-card">
+            <div class="vc-card-title">Статус профиля</div>
+            <div class="vc-status-grid" id="vcStatusGrid">
+              <button class="vc-status-opt" data-status="online" onclick="vcSetStatus('online', '🟢', 'Online', '#22c55e')">🟢 Online</button>
+              <button class="vc-status-opt" data-status="busy" onclick="vcSetStatus('busy', '🔴', 'Не беспокоить', '#ef4444')">🔴 Не беспокоить</button>
+              <button class="vc-status-opt" data-status="away" onclick="vcSetStatus('away', '🟡', 'Отошёл', '#f59e0b')">🟡 Отошёл</button>
+              <button class="vc-status-opt" data-status="nft" onclick="vcSetStatus('nft', '💎', 'Торгую NFT', '#38bdf8')">💎 Торгую NFT</button>
+            </div>
+            <input class="vc-input" id="vcCustomStatusInput" placeholder="Или свой текст статуса..." style="margin-bottom:8px;">
+            <button class="vc-btn vc-btn-secondary" onclick="vcSaveCustomStatus()">Обновить текст статуса</button>
           </div>
 
           <div class="vc-card">
             <div class="vc-card-title">Быстрый выбор аватара</div>
             <div class="vc-emoji-grid" id="vcEmojiGrid"></div>
-            <button class="vc-btn vc-btn-secondary" onclick="vcSetAvatar('😎')">Сбросить фото</button>
           </div>
 
           <div class="vc-card">
             <div class="vc-card-title">Личные данные</div>
-            <label class="vc-label">Отображаемое имя</label>
-            <input class="vc-input" id="vcNameInput" value="Admin" placeholder="Ваше имя">
-            <label class="vc-label">@username (обычный логин)</label>
-            <input class="vc-input" id="vcUserInput" value="admin" placeholder="username">
+            <label class="vc-label">Имя</label>
+            <input class="vc-input" id="vcNameInput" value="Admin">
+            <label class="vc-label">@username</label>
+            <input class="vc-input" id="vcUserInput" value="admin">
             <button class="vc-btn" onclick="vcSaveProfile()">Сохранить профиль</button>
           </div>
         </div>
 
-        <!-- ВКЛАДКА 2: NFT ЮЗЕРЫ -->
+        <!-- ВКЛАДКА 2: MINI FRAGMENT (NFT ЮЗЫ + ПРОДАЖА) -->
         <div class="vc-tab-content" id="tab-nft">
-          <div class="vc-balance-bar">
-            <div>
-              <div class="vc-balance-val"><span id="vcTonBalance">1500</span> TON</div>
-              <div class="vc-balance-sub">Баланс кошелька Vivochat</div>
+          <div class="vc-card" style="background:linear-gradient(135deg, rgba(14,165,233,0.14), rgba(124,92,255,0.16)); border-color:rgba(56,189,248,0.35);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:20px; font-weight:800;"><span id="vcTonBalance">0</span> TON</div>
+                <div style="font-size:11px; color:#93c5fd;">Выдаётся только админом</div>
+              </div>
+              <span class="vc-nft-tag">MINI FRAGMENT</span>
             </div>
-            <button class="vc-btn-mini" onclick="vcAddBonusTon()">+250 TON</button>
           </div>
 
           <div class="vc-card">
-            <div class="vc-card-title">Сминтить свой NFT-юз</div>
-            <label class="vc-label">Придумай редкий @username (от 3 символов)</label>
-            <input class="vc-input" id="vcMintInput" placeholder="Например: legend">
-            <button class="vc-btn" onclick="vcMintCustomNft()">💎 Сминтить за 150 TON</button>
+            <div class="vc-card-title">Сминтить свой NFT-юз (150 TON)</div>
+            <input class="vc-input" id="vcMintInput" placeholder="Например: bogskaz">
+            <button class="vc-btn" onclick="vcMintCustomNft()">💎 Сминтить NFT-юз</button>
           </div>
 
           <div class="vc-card">
             <div class="vc-card-title">Мои NFT-юзы (<span id="vcMyNftCount">0</span>)</div>
-            <div id="vcMyNftList" style="color:#8f98b2; font-size:13px;">У тебя пока нет NFT-юзов. Купи на маркете или сминти свой!</div>
+            <div id="vcMyNftList" style="font-size:13px; color:var(--text-muted);">Пока нет NFT-юзов.</div>
           </div>
 
           <div class="vc-card">
-            <div class="vc-card-title">Маркет редких NFT-юзов</div>
+            <div class="vc-card-title">Маркет (как на скрине + лоты)</div>
             <div id="vcMarketNftList"></div>
           </div>
         </div>
 
-        <!-- ВКЛАДКА 3: НАСТРОЙКИ -->
-        <div class="vc-tab-content" id="tab-settings">
-          <div class="vc-card">
-            <div class="vc-card-title">Уведомления и звук</div>
-            <div class="vc-setting-row">
-              <span>Push-уведомления</span>
-              <input type="checkbox" id="setNotif" checked onchange="vcSaveSettings()">
-            </div>
-            <div class="vc-setting-row">
-              <span>Звук сообщений</span>
-              <input type="checkbox" id="setSound" checked onchange="vcSaveSettings()">
-            </div>
-          </div>
-
-          <div class="vc-card">
-            <div class="vc-card-title">Приватность</div>
-            <div class="vc-setting-row">
-              <span>Показывать статус Online</span>
-              <input type="checkbox" id="setOnline" checked onchange="vcSaveSettings()">
-            </div>
-            <div class="vc-setting-row">
-              <span>Разрешить поиск по @username</span>
-              <input type="checkbox" id="setSearch" checked onchange="vcSaveSettings()">
-            </div>
-          </div>
-
-          <div class="vc-card">
-            <div class="vc-card-title">Данные</div>
-            <button class="vc-btn vc-btn-secondary" onclick="vcResetAll()">Сбросить локальные данные</button>
-          </div>
-        </div>
-
-        <!-- ВКЛАДКА 4: КАНАЛЫ -->
+        <!-- ВКЛАДКА 3: КАНАЛЫ -->
         <div class="vc-tab-content" id="tab-channels">
           <div class="vc-card">
             <div class="vc-card-title">Создать канал или группу</div>
@@ -591,16 +873,33 @@
             <input class="vc-input" id="vcChName" placeholder="Например: Новости Vivochat">
             <label class="vc-label">Тип</label>
             <select class="vc-input" id="vcChType">
-              <option value="Канал">Публичный канал</option>
-              <option value="Группа">Группа</option>
-              <option value="Приватный">Приватный канал</option>
+              <option value="channel">Публичный канал</option>
+              <option value="group">Группа</option>
             </select>
-            <button class="vc-btn" onclick="vcCreateChannel()">+ Создать</button>
+            <button class="vc-btn" onclick="vcCreateChannel()">+ Создать и добавить в чаты</button>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 4: АДМИН-ПАНЕЛЬ (ВЫДАЧА TON ТОЛЬКО ДЛЯ АДМИНА) -->
+        <div class="vc-tab-content" id="tab-admin">
+          <div id="vcAdminLocked" class="vc-card">
+            <div class="vc-card-title">Вход в панель администратора</div>
+            <label class="vc-label">Пин-код администратора (по умолчанию: <b>7777</b>)</label>
+            <input class="vc-input" type="password" id="vcAdminPinInput" placeholder="Введите PIN">
+            <button class="vc-btn" onclick="vcUnlockAdmin()">🔓 Войти как Admin</button>
           </div>
 
-          <div class="vc-card">
-            <div class="vc-card-title">Мои каналы (<span id="vcChCount">0</span>)</div>
-            <div id="vcChList" style="color:#8f98b2; font-size:13px;">Пока нет созданных каналов.</div>
+          <div id="vcAdminUnlocked" style="display:none;">
+            <div class="vc-card">
+              <div class="vc-card-title">Выдача TON (только Admin)</div>
+              <label class="vc-label">Сумма TON</label>
+              <input class="vc-input" type="number" id="vcGiveTonAmount" value="500" min="1">
+              <button class="vc-btn" onclick="vcAdminGiveTon()">💎 Выдать TON на баланс</button>
+            </div>
+            <div class="vc-card">
+              <div class="vc-card-title">Сброс данных</div>
+              <button class="vc-btn vc-btn-danger" onclick="vcResetAll()">Сбросить все локальные данные</button>
+            </div>
           </div>
         </div>
       </div>
@@ -608,6 +907,7 @@
   </div>
 
   <script>
+    const ADMIN_PIN = '7777';
     const vcEmojis = ['😎','🔥','🚀','💎','🎧','⚡','🎮','🌙','💜','🦊','🐱','🤖'];
     const vcBanners = [
       'linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #fb7185 100%)',
@@ -617,21 +917,209 @@
       'linear-gradient(135deg, #1e293b 0%, #4f46e5 100%)'
     ];
 
-    const vcMarketCatalog = [
-      { handle: 'vip', rarity: 'Legendary', price: 800 },
-      { handle: 'king', rarity: 'Legendary', price: 650 },
-      { handle: 'dev', rarity: 'Epic', price: 320 },
-      { handle: 'ton', rarity: 'Epic', price: 450 },
-      { handle: 'vibe', rarity: 'Rare', price: 180 },
-      { handle: 'dark', rarity: 'Rare', price: 150 }
+    // Юзернеймы со скриншота для Mini Fragment
+    const defaultMarket = [
+      { handle: 'scam2eu', price: 950, seller: 'Fragment' },
+      { handle: 'bogskaz', price: 780, seller: 'Fragment' },
+      { handle: 'skazivaet', price: 420, seller: 'Fragment' },
+      { handle: 'psyhounbalanced', price: 310, seller: 'Fragment' },
+      { handle: 'nakazuemost', price: 540, seller: 'Fragment' },
+      { handle: 'comprizable', price: 290, seller: 'Fragment' },
+      { handle: 'podmetanie', price: 260, seller: 'Fragment' },
+      { handle: 'dostavanie', price: 260, seller: 'Fragment' },
+      { handle: 'podrezanie', price: 330, seller: 'Fragment' },
+      { handle: 'spikewise', price: 490, seller: 'Fragment' },
+      { handle: 'vipersonic', price: 610, seller: 'Fragment' },
+      { handle: 'sgcox', price: 720, seller: 'Fragment' },
+      { handle: 'xyvyz', price: 850, seller: 'Fragment' },
+      { handle: 'cucku888', price: 680, seller: 'Fragment' },
+      { handle: 'ozxxq', price: 890, seller: 'Fragment' },
+      { handle: 'vulono', price: 440, seller: 'Fragment' },
+      { handle: 'kdaso', price: 520, seller: 'Fragment' }
     ];
 
+    const defaultChats = [
+      {
+        id: 'official',
+        title: 'Vivochat Market',
+        avatar: '💎',
+        sub: 'Канал • Дроп NFT-юзов',
+        messages: [
+          {
+            author: 'Fragment Bot',
+            out: false,
+            time: '18:55',
+            text: '@scam2eu
+а также @bogskaz, @skazivaet, @psyhounbalanced, @nakazuemost, @comprizable, @podmetanie, @dostavanie, @podrezanie, @spikewise, @vipersonic, @sgcox, @xyvyz, @cucku888, @ozxxq, @vulono, @kdaso'
+          }
+        ]
+      },
+      {
+        id: 'general',
+        title: 'Общий чат',
+        avatar: '💬',
+        sub: 'Онлайн • Все участники',
+        messages: [
+          { author: 'Admin', out: false, time: '18:50', text: 'Добро пожаловать в Vivochat! Нажми на любой синий @юз выше, чтобы открыть его в Mini Fragment.' }
+        ]
+      }
+    ];
+
+    // STATE
     let vcBannerIdx = parseInt(localStorage.getItem('vc_banner_idx') || '0', 10);
-    let vcChannels = JSON.parse(localStorage.getItem('vc_channels') || '[]');
-    let vcTonBalance = parseInt(localStorage.getItem('vc_ton_balance') || '1500', 10);
+    let vcTonBalance = parseInt(localStorage.getItem('vc_ton_balance') || '1000', 10);
+    let vcIsAdmin = localStorage.getItem('vc_is_admin') === '1';
     let vcOwnedNfts = JSON.parse(localStorage.getItem('vc_owned_nfts') || '[]');
     let vcActiveNft = localStorage.getItem('vc_active_nft') || '';
+    let vcMarket = JSON.parse(localStorage.getItem('vc_market_v3') || JSON.stringify(defaultMarket));
+    let vcChats = JSON.parse(localStorage.getItem('vc_chats_v3') || JSON.stringify(defaultChats));
+    let vcActiveChatId = vcChats[0]?.id || 'official';
+    let vcStatus = JSON.parse(localStorage.getItem('vc_status') || '{"key":"online","emoji":"🟢","text":"Online","color":"#22c55e"}');
 
+    function saveState() {
+      localStorage.setItem('vc_ton_balance', vcTonBalance);
+      localStorage.setItem('vc_owned_nfts', JSON.stringify(vcOwnedNfts));
+      localStorage.setItem('vc_active_nft', vcActiveNft);
+      localStorage.setItem('vc_market_v3', JSON.stringify(vcMarket));
+      localStorage.setItem('vc_chats_v3', JSON.stringify(vcChats));
+      localStorage.setItem('vc_status', JSON.stringify(vcStatus));
+    }
+
+    // МОДАЛКА
+    function vcOpenModal(tab) {
+      document.getElementById('vcProfileModal').classList.add('open');
+      if (tab) {
+        const btn = document.querySelector(`.vc-tab[data-tab="${tab}"]`);
+        if (btn) vcSwitchTab(tab, btn);
+      }
+      vcRenderNfts();
+      vcUpdateAdminUI();
+    }
+
+    function vcCloseModal() {
+      document.getElementById('vcProfileModal').classList.remove('open');
+    }
+
+    function vcSwitchTab(name, btn) {
+      document.querySelectorAll('.vc-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.vc-tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    // ФОРМАТИРОВАНИЕ СООБЩЕНИЙ (КЛИКАБЕЛЬНЫЕ @ЮЗЫ КАК В TELEGRAM)
+    function formatMentions(text) {
+      const safe = text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/
+/g, '<br>');
+      return safe.replace(/@([a-zA-Z0-9_]+)/g, '<span class="vc-mention" onclick="vcOnMentionClick('$1')">@$1</span>');
+    }
+
+    function vcOnMentionClick(handle) {
+      vcOpenModal('nft');
+      const lower = handle.toLowerCase();
+      const found = vcMarket.find(m => m.handle.toLowerCase() === lower);
+      if (found) {
+        const el = document.getElementById('market-item-' + lower);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        document.getElementById('vcMintInput').value = lower;
+      }
+    }
+
+    // ЧАТЫ
+    function vcRenderChats() {
+      const q = document.getElementById('vcSearchChat').value.trim().toLowerCase();
+      const list = document.getElementById('vcChatList');
+      const filtered = vcChats.filter(c => c.title.toLowerCase().includes(q));
+      list.innerHTML = filtered.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const preview = last ? last.text.replace(/
+/g, ' ') : 'Нет сообщений';
+        return `
+          <div class="vc-chat-item ${c.id === vcActiveChatId ? 'active' : ''}" onclick="vcOpenChat('${c.id}')">
+            <div class="vc-chat-ava">${c.avatar}</div>
+            <div class="vc-chat-info">
+              <div class="vc-chat-top">
+                <div class="vc-chat-title">${c.title}</div>
+                <div class="vc-chat-time">${last ? last.time : ''}</div>
+              </div>
+              <div class="vc-chat-last">${preview}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function vcOpenChat(id) {
+      vcActiveChatId = id;
+      const chat = vcChats.find(c => c.id === id);
+      if (!chat) return;
+      document.getElementById('activeChatTitle').textContent = chat.title;
+      document.getElementById('activeChatSub').textContent = chat.sub || 'Чат';
+      document.getElementById('activeChatAva').textContent = chat.avatar;
+      vcRenderMessages(chat);
+      vcRenderChats();
+      document.getElementById('vcMain').classList.add('chat-open');
+    }
+
+    function vcCloseChatMobile() {
+      document.getElementById('vcMain').classList.remove('chat-open');
+    }
+
+    function vcRenderMessages(chat) {
+      const box = document.getElementById('vcMessages');
+      box.innerHTML = chat.messages.map(m => `
+        <div class="vc-msg ${m.out ? 'out' : 'in'}">
+          ${!m.out ? `<div class="vc-msg-author">${m.author}</div>` : ''}
+          <div>${formatMentions(m.text)}</div>
+          <div class="vc-msg-meta">${m.time}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function vcSendMessage() {
+      const inp = document.getElementById('vcMsgInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      const chat = vcChats.find(c => c.id === vcActiveChatId);
+      if (!chat) return;
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 5);
+      chat.messages.push({
+        author: document.getElementById('vcDisplayName').textContent,
+        out: true,
+        time,
+        text
+      });
+      inp.value = '';
+      saveState();
+      vcRenderMessages(chat);
+      vcRenderChats();
+    }
+
+    function vcCreateChannel() {
+      const name = document.getElementById('vcChName').value.trim();
+      const type = document.getElementById('vcChType').value;
+      if (!name) return alert('Введи название!');
+      const id = 'ch_' + Date.now();
+      vcChats.unshift({
+        id,
+        title: name,
+        avatar: type === 'channel' ? '📢' : '👥',
+        sub: type === 'channel' ? 'Публичный канал' : 'Группа',
+        messages: [
+          { author: 'System', out: false, time: new Date().toTimeString().slice(0, 5), text: `Создан ${type === 'channel' ? 'канал' : 'чат'} «${name}».` }
+        ]
+      });
+      document.getElementById('vcChName').value = '';
+      saveState();
+      vcRenderChats();
+      vcCloseModal();
+      vcOpenChat(id);
+    }
+
+    // ПРОФИЛЬ, АВАТАР, БАННЕР, СТАТУСЫ
     const grid = document.getElementById('vcEmojiGrid');
     vcEmojis.forEach(e => {
       const b = document.createElement('button');
@@ -641,22 +1129,15 @@
       grid.appendChild(b);
     });
 
-    function vcSwitchTab(name, btn) {
-      document.querySelectorAll('.vc-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.vc-tab-content').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + name).classList.add('active');
-    }
-
     function vcSetAvatar(emoji) {
       document.getElementById('vcAvatar').textContent = emoji;
+      document.getElementById('headerAvatar').textContent = emoji;
       localStorage.setItem('vc_avatar', emoji);
     }
 
     function vcNextEmoji() {
       const cur = document.getElementById('vcAvatar').textContent;
-      const next = vcEmojis[(vcEmojis.indexOf(cur) + 1) % vcEmojis.length];
-      vcSetAvatar(next);
+      vcSetAvatar(vcEmojis[(vcEmojis.indexOf(cur) + 1) % vcEmojis.length]);
     }
 
     function vcCycleBanner() {
@@ -665,27 +1146,45 @@
       localStorage.setItem('vc_banner_idx', vcBannerIdx);
     }
 
+    function vcSetStatus(key, emoji, text, color) {
+      vcStatus = { key, emoji, text, color };
+      vcApplyStatusUI();
+      saveState();
+    }
+
+    function vcSaveCustomStatus() {
+      const txt = document.getElementById('vcCustomStatusInput').value.trim();
+      if (!txt) return;
+      vcStatus.text = txt;
+      vcStatus.key = 'custom';
+      vcApplyStatusUI();
+      saveState();
+    }
+
+    function vcApplyStatusUI() {
+      document.getElementById('vcStatusEmoji').textContent = vcStatus.emoji;
+      document.getElementById('vcStatusText').textContent = vcStatus.text;
+      document.getElementById('headerStatusDot').style.background = vcStatus.color;
+      document.querySelectorAll('.vc-status-opt').forEach(b => {
+        b.classList.toggle('active', b.dataset.status === vcStatus.key);
+      });
+    }
+
     function vcApplyUsernameUI(username, isNft) {
       document.getElementById('vcUsernameText').textContent = '@' + username;
-      const pill = document.getElementById('vcUsernamePill');
-      const badge = document.getElementById('vcNftBadge');
-      if (isNft) {
-        pill.classList.add('is-nft');
-        badge.style.display = 'inline-block';
-      } else {
-        pill.classList.remove('is-nft');
-        badge.style.display = 'none';
-      }
+      document.getElementById('vcUsernamePill').classList.toggle('is-nft', isNft);
+      document.getElementById('vcNftBadge').style.display = isNft ? 'inline-block' : 'none';
     }
 
     function vcSaveProfile() {
       const name = document.getElementById('vcNameInput').value.trim() || 'Admin';
       const user = document.getElementById('vcUserInput').value.trim().replace(/^@/, '') || 'admin';
       document.getElementById('vcDisplayName').textContent = name;
+      document.getElementById('headerName').textContent = name;
       vcActiveNft = '';
-      localStorage.setItem('vc_active_nft', '');
       localStorage.setItem('vc_name', name);
       localStorage.setItem('vc_user', user);
+      saveState();
       vcApplyUsernameUI(user, false);
       vcRenderNfts();
     }
@@ -696,145 +1195,158 @@
       alert('Скопировано: ' + txt);
     }
 
-    /* NFT ЛОГИКА */
-    function vcAddBonusTon() {
-      vcTonBalance += 250;
-      localStorage.setItem('vc_ton_balance', vcTonBalance);
+    // ===== MINI FRAGMENT (ПОКУПКА, МИНТ, ПРОДАЖА СВОИХ ЮЗОВ) =====
+    function vcMintCustomNft() {
+      const raw = document.getElementById('vcMintInput').value.trim().replace(/^@/, '').toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(raw)) return alert('Только латиница, цифры или _ (3–20 символов).');
+      if (vcOwnedNfts.some(n => n.handle === raw)) return alert('Этот юз уже у тебя!');
+      if (vcTonBalance < 150) return alert('Недостаточно TON! Выдать TON может только Admin во вкладке ⚙ Admin.');
+      vcTonBalance -= 150;
+      vcOwnedNfts.push({ handle: raw, forSale: false, price: 0 });
+      document.getElementById('vcMintInput').value = '';
+      saveState();
+      vcEquipNft(raw);
+    }
+
+    function vcBuyNft(handle) {
+      const idx = vcMarket.findIndex(m => m.handle === handle);
+      if (idx === -1) return;
+      const lot = vcMarket[idx];
+      if (vcTonBalance < lot.price) return alert('Недостаточно TON! Выдать TON может только Admin.');
+      vcTonBalance -= lot.price;
+      vcMarket.splice(idx, 1);
+      vcOwnedNfts.push({ handle: lot.handle, forSale: false, price: 0 });
+      saveState();
+      vcEquipNft(lot.handle);
+    }
+
+    function vcListForSale(handle) {
+      const priceStr = prompt(`За сколько TON выставить @${handle} на Mini Fragment?`, '300');
+      if (!priceStr) return;
+      const price = parseInt(priceStr, 10);
+      if (!price || price <= 0) return alert('Введи корректную цену в TON.');
+      const nft = vcOwnedNfts.find(n => n.handle === handle);
+      if (!nft) return;
+      nft.forSale = true;
+      nft.price = price;
+      // Добавляем в общий маркет
+      vcMarket = vcMarket.filter(m => m.handle !== handle);
+      vcMarket.unshift({ handle, price, seller: 'Вы (продаётся)' });
+      saveState();
       vcRenderNfts();
     }
 
-    function vcBuyNft(handle, rarity, price) {
-      if (vcOwnedNfts.some(n => n.handle === handle)) return;
-      if (vcTonBalance < price) return alert('Недостаточно TON! Нажми «+250 TON».');
-      vcTonBalance -= price;
-      vcOwnedNfts.push({ handle, rarity });
-      localStorage.setItem('vc_ton_balance', vcTonBalance);
-      localStorage.setItem('vc_owned_nfts', JSON.stringify(vcOwnedNfts));
-      vcEquipNft(handle);
-    }
-
-    function vcMintCustomNft() {
-      const raw = document.getElementById('vcMintInput').value.trim().replace(/^@/, '').toLowerCase();
-      if (!/^[a-z0-9_]{3,20}$/.test(raw)) {
-        return alert('Используй латиницу, цифры или _ (от 3 до 20 символов).');
-      }
-      if (vcOwnedNfts.some(n => n.handle === raw)) {
-        return alert('Этот NFT-юз уже у тебя в коллекции!');
-      }
-      const price = 150;
-      if (vcTonBalance < price) return alert('Недостаточно TON! Нажми «+250 TON».');
-      const rarity = raw.length <= 4 ? 'Legendary' : raw.length <= 6 ? 'Epic' : 'Rare';
-      vcTonBalance -= price;
-      vcOwnedNfts.push({ handle: raw, rarity });
-      localStorage.setItem('vc_ton_balance', vcTonBalance);
-      localStorage.setItem('vc_owned_nfts', JSON.stringify(vcOwnedNfts));
-      document.getElementById('vcMintInput').value = '';
-      vcEquipNft(raw);
+    function vcCancelSale(handle) {
+      const nft = vcOwnedNfts.find(n => n.handle === handle);
+      if (nft) { nft.forSale = false; nft.price = 0; }
+      vcMarket = vcMarket.filter(m => !(m.handle === handle && m.seller === 'Вы (продаётся)'));
+      saveState();
+      vcRenderNfts();
     }
 
     function vcEquipNft(handle) {
       vcActiveNft = handle;
-      localStorage.setItem('vc_active_nft', handle);
       localStorage.setItem('vc_user', handle);
       document.getElementById('vcUserInput').value = handle;
+      saveState();
       vcApplyUsernameUI(handle, true);
       vcRenderNfts();
     }
 
     function vcRenderNfts() {
       document.getElementById('vcTonBalance').textContent = vcTonBalance;
+      document.getElementById('headerTon').textContent = vcTonBalance;
       document.getElementById('vcMyNftCount').textContent = vcOwnedNfts.length;
-      document.getElementById('vcNftStatCount').textContent = vcOwnedNfts.length;
 
       const myList = document.getElementById('vcMyNftList');
       if (!vcOwnedNfts.length) {
-        myList.innerHTML = 'У тебя пока нет NFT-юзов. Купи на маркете или сминти свой!';
+        myList.innerHTML = 'Пока нет NFT-юзов.';
       } else {
         myList.innerHTML = vcOwnedNfts.map(n => {
           const isEq = vcActiveNft === n.handle;
-          const rClass = 'rarity-' + n.rarity.toLowerCase();
           return `
             <div class="vc-nft-item owned">
-              <div class="vc-nft-left">
-                <span class="vc-nft-handle">@${n.handle}</span>
-                <span class="vc-nft-rarity ${rClass}">${n.rarity} • NFT</span>
+              <div>
+                <div class="vc-nft-handle">@${n.handle}</div>
+                <div class="vc-nft-sub">${n.forSale ? `На продаже: ${n.price} TON` : 'В коллекции'}</div>
               </div>
-              <button class="vc-nft-btn ${isEq ? 'equipped' : ''}" onclick="vcEquipNft('${n.handle}')">
-                ${isEq ? 'Активен ✓' : 'Установить'}
-              </button>
+              <div class="vc-nft-actions">
+                <button class="vc-pill-btn ${isEq ? 'green' : ''}" onclick="vcEquipNft('${n.handle}')">${isEq ? 'Надет ✓' : 'Надеть'}</button>
+                ${n.forSale
+                  ? `<button class="vc-pill-btn orange" onclick="vcCancelSale('${n.handle}')">Снять</button>`
+                  : `<button class="vc-pill-btn orange" onclick="vcListForSale('${n.handle}')">Продать</button>`
+                }
+              </div>
             </div>
           `;
         }).join('');
       }
 
       const marketList = document.getElementById('vcMarketNftList');
-      marketList.innerHTML = vcMarketCatalog.map(item => {
-        const owned = vcOwnedNfts.some(n => n.handle === item.handle);
-        const rClass = 'rarity-' + item.rarity.toLowerCase();
+      marketList.innerHTML = vcMarket.map(m => {
+        const isMine = m.seller === 'Вы (продаётся)';
         return `
-          <div class="vc-nft-item">
-            <div class="vc-nft-left">
-              <span class="vc-nft-handle">@${item.handle}</span>
-              <span class="vc-nft-rarity ${rClass}">${item.rarity}</span>
+          <div class="vc-nft-item" id="market-item-${m.handle.toLowerCase()}">
+            <div>
+              <div class="vc-nft-handle">@${m.handle}</div>
+              <div class="vc-nft-sub">${m.seller}</div>
             </div>
-            <button class="vc-nft-btn ${owned ? 'equipped' : ''}" ${owned ? 'disabled' : `onclick="vcBuyNft('${item.handle}','${item.rarity}',${item.price})"`}>
-              ${owned ? 'Куплен' : `${item.price} TON`}
+            <button class="vc-pill-btn ${isMine ? 'orange' : ''}" ${isMine ? `onclick="vcCancelSale('${m.handle}')"` : `onclick="vcBuyNft('${m.handle}')"`}>
+              ${isMine ? 'Ваш лот • Снять' : `${m.price} TON`}
             </button>
           </div>
         `;
       }).join('');
     }
 
-    function vcSaveSettings() {
-      localStorage.setItem('vc_set_notif', document.getElementById('setNotif').checked);
-      localStorage.setItem('vc_set_sound', document.getElementById('setSound').checked);
-      localStorage.setItem('vc_set_online', document.getElementById('setOnline').checked);
-      localStorage.setItem('vc_set_search', document.getElementById('setSearch').checked);
+    // ===== АДМИН-ПАНЕЛЬ (ВЫДАЧА TON ТОЛЬКО ДЛЯ АДМИНА) =====
+    function vcUpdateAdminUI() {
+      document.getElementById('vcAdminLocked').style.display = vcIsAdmin ? 'none' : 'block';
+      document.getElementById('vcAdminUnlocked').style.display = vcIsAdmin ? 'block' : 'none';
     }
 
-    function vcCreateChannel() {
-      const name = document.getElementById('vcChName').value.trim();
-      const type = document.getElementById('vcChType').value;
-      if (!name) return alert('Введи название канала или группы');
-      vcChannels.push({ name, type });
-      localStorage.setItem('vc_channels', JSON.stringify(vcChannels));
-      document.getElementById('vcChName').value = '';
-      vcRenderChannels();
+    function vcUnlockAdmin() {
+      const pin = document.getElementById('vcAdminPinInput').value.trim();
+      if (pin !== ADMIN_PIN) return alert('Неверный PIN!');
+      vcIsAdmin = true;
+      localStorage.setItem('vc_is_admin', '1');
+      vcUpdateAdminUI();
     }
 
-    function vcRenderChannels() {
-      const list = document.getElementById('vcChList');
-      document.getElementById('vcChCount').textContent = vcChannels.length;
-      document.getElementById('vcChatsCount').textContent = 1 + vcChannels.length;
-      if (!vcChannels.length) {
-        list.innerHTML = 'Пока нет созданных каналов.';
-        return;
-      }
-      list.innerHTML = vcChannels.map(ch =>
-        `<div class="vc-channel-item"><span>${ch.name}</span><span class="vc-channel-badge">${ch.type}</span></div>`
-      ).join('');
+    function vcAdminGiveTon() {
+      if (!vcIsAdmin) return;
+      const amt = parseInt(document.getElementById('vcGiveTonAmount').value, 10);
+      if (!amt || amt <= 0) return alert('Введи сумму больше 0');
+      vcTonBalance += amt;
+      saveState();
+      vcRenderNfts();
+      alert(`Выдано +${amt} TON!`);
     }
 
     function vcResetAll() {
-      if (!confirm('Сбросить все сохранённые настройки, каналы и NFT?')) return;
+      if (!confirm('Сбросить все чаты, NFT, статусы и баланс?')) return;
       localStorage.clear();
       location.reload();
     }
 
+    // INIT
     (function init() {
       document.getElementById('vcBanner').style.background = vcBanners[vcBannerIdx] || vcBanners[0];
-      const av = localStorage.getItem('vc_avatar');
-      if (av) document.getElementById('vcAvatar').textContent = av;
-      const nm = localStorage.getItem('vc_name');
-      if (nm) {
-        document.getElementById('vcDisplayName').textContent = nm;
-        document.getElementById('vcNameInput').value = nm;
-      }
+      const av = localStorage.getItem('vc_avatar') || '😎';
+      document.getElementById('vcAvatar').textContent = av;
+      document.getElementById('headerAvatar').textContent = av;
+      const nm = localStorage.getItem('vc_name') || 'Admin';
+      document.getElementById('vcDisplayName').textContent = nm;
+      document.getElementById('headerName').textContent = nm;
+      document.getElementById('vcNameInput').value = nm;
       const us = localStorage.getItem('vc_user') || 'admin';
       document.getElementById('vcUserInput').value = us;
       vcApplyUsernameUI(us, Boolean(vcActiveNft && vcActiveNft === us));
+      vcApplyStatusUI();
+      vcRenderChats();
+      const firstChat = vcChats.find(c => c.id === vcActiveChatId);
+      if (firstChat) vcRenderMessages(firstChat);
       vcRenderNfts();
-      vcRenderChannels();
     })();
   </script>
 </body>
