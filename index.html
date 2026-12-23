@@ -1,649 +1,1804 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vivochat — Liquid Glass</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>VivoChat 2026 — Liquid Glass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Firebase SDK Compat v10.12.2 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            accent: 'var(--accent)',
+            accentSoft: 'var(--accent-soft)',
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     :root {
-      --bg: #070912;
-      --panel: rgba(16, 20, 36, 0.86);
-      --card: rgba(255, 255, 255, 0.055);
-      --border: rgba(255, 255, 255, 0.11);
-      --accent: #7c5cff;
-      --accent2: #38bdf8;
-      --pink: #ff4d79;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --glass-bg: rgba(24, 24, 30, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-strong: rgba(18, 18, 24, 0.82);
+      --bg-primary: #09090d;
+      --bg-surface: #121218;
+      --text-primary: #f5f7fb;
+      --text-secondary: #9aa0ae;
+      --bubble-in: rgba(34, 36, 46, 0.82);
+      --bubble-out: var(--accent);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
     }
+
+    html.light {
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(15, 23, 42, 0.09);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --bg-primary: #eef2f8;
+      --bg-surface: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --bubble-in: rgba(255, 255, 255, 0.92);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
-      background:
-        radial-gradient(circle at 15% 10%, rgba(255, 77, 121, 0.18), transparent 40%),
-        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.16), transparent 42%),
-        var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
       overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    /* Живой Liquid Glass фон */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .liquid-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.35;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    html.light .liquid-orb { opacity: 0.28; filter: blur(95px); }
+    .orb-1 { width: 420px; height: 420px; background: var(--accent); top: -120px; left: -100px; }
+    .orb-2 { width: 380px; height: 380px; background: #8b5cf6; bottom: -140px; right: -80px; animation-delay: -6s; }
+    .orb-3 { width: 280px; height: 280px; background: #06b6d4; top: 45%; left: 38%; animation-delay: -11s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -28px) scale(1.1); }
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+    }
+
+    .glass-strong {
+      background: var(--glass-strong);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border: 1px solid var(--glass-border);
+    }
+
+    .capsule-shadow {
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    html.light .capsule-shadow {
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .bubble-in {
+      background: var(--bubble-in);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    .bubble-out {
+      background: var(--bubble-out);
+      color: #ffffff;
+      box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Скроллбар */
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+
+    /* Анимации */
+    .spring-in { animation: springIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes springIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-pop { animation: msgPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .safe-pb { padding-bottom: calc(var(--safe-bottom) + 0.75rem); }
+    .safe-pt { padding-top: calc(var(--safe-top) + 0.5rem); }
+
+    .chat-wallpaper {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    html.light .chat-wallpaper {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    }
+
+    .accent-text { color: var(--accent); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+
+    /* =======================================================================
+       АНИМИРОВАННЫЙ ЛОГОТИП VIVOCHAT (LIQUID GLASS)
+       ======================================================================= */
+    .vivo-logo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 24%;
+      overflow: hidden;
+      flex-shrink: 0;
+      will-change: transform, filter;
+      animation: vivoBreathe 4.8s ease-in-out infinite;
+    }
+    .vivo-logo.is-circle {
+      border-radius: 50%;
+    }
+    .vivo-logo.is-compact {
+      animation: none;
+    }
+    .vivo-logo svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .vivo-logo::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      pointer-events: none;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 36%,
+        rgba(255, 255, 255, 0.08) 44%,
+        rgba(255, 255, 255, 0.34) 50%,
+        rgba(125, 211, 252, 0.14) 55%,
+        rgba(255, 255, 255, 0) 64%
+      );
+      transform: translateX(-85%) rotate(8deg);
+      animation: vivoSheen 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      mix-blend-mode: screen;
+    }
+    .vivo-logo .live-dot {
+      transform-origin: 182px 80px;
+      animation: vivoDotPulse 2.4s ease-in-out infinite;
+    }
+    .vivo-logo .bg-orbs {
+      transform-origin: 128px 128px;
+      animation: vivoOrbsDrift 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes vivoBreathe {
+      0%, 100% {
+        transform: scale(1) translateY(0);
+        filter: drop-shadow(0 12px 24px rgba(14, 165, 233, 0.25));
+      }
+      50% {
+        transform: scale(1.035) translateY(-2px);
+        filter: drop-shadow(0 18px 34px rgba(56, 189, 248, 0.44));
+      }
+    }
+    @keyframes vivoSheen {
+      0% { transform: translateX(-95%) rotate(8deg); opacity: 0; }
+      12% { opacity: 1; }
+      42% { transform: translateX(95%) rotate(8deg); opacity: 0.9; }
+      46%, 100% { transform: translateX(95%) rotate(8deg); opacity: 0; }
+    }
+    @keyframes vivoDotPulse {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 0 rgba(34, 211, 238, 0));
+      }
+      50% {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.95));
+      }
+    }
+    @keyframes vivoOrbsDrift {
+      0% { transform: translate(-4px, -3px) scale(1); }
+      100% { transform: translate(6px, 5px) scale(1.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vivo-logo,
+      .vivo-logo::after,
+      .vivo-logo .live-dot,
+      .vivo-logo .bg-orbs {
+        animation: none !important;
+      }
+    }
+
+    /* =======================================================================
+       ИСПРАВЛЕННАЯ МОБИЛЬНАЯ ВЁРСТКА ЭКРАНА ВХОДА И РЕГИСТРАЦИИ
+       ======================================================================= */
+    .auth-screen {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      min-height: 100dvh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
-    }
-    .vc-header {
-      height: 58px;
-      padding: 0 12px;
-      background: var(--panel);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px 20px;
+      box-sizing: border-box;
+      border-radius: 28px;
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      overflow: hidden;
       flex-shrink: 0;
     }
-    .vc-left, .vc-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .vc-brand {
-      font-size: 17px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #fff, #a78bfa, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+
+    .auth-card form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .auth-card input[type="text"],
+    .auth-card input[type="email"],
+    .auth-card input[type="password"] {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 48px;
+      box-sizing: border-box;
+      padding: 0 16px;
+      font-size: 15px;
+      line-height: 1.2;
       white-space: nowrap;
     }
-    .vc-chip {
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #e0f2fe;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+
+    .auth-card button[type="submit"] {
+      width: 100%;
+      height: 48px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
-    .vc-prof-btn {
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 16px;
+      box-sizing: border-box;
+    }
+
+    .auth-tabs button {
+      width: 100%;
+      height: 40px;
+      white-space: nowrap;
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 3px 10px 3px 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      max-width: 120px;
-    }
-    .vc-prof-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .vc-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
-    .vc-icon-btn {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.07);
-      color: #fff; font-size: 14px; cursor: pointer; flex-shrink: 0;
-    }
-    .vc-main { flex: 1; display: flex; overflow: hidden; position: relative; }
-    .vc-sidebar {
-      width: 100%; max-width: 350px;
-      background: rgba(11, 15, 28, 0.8);
-      border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; height: 100%;
-    }
-    .vc-search { padding: 10px; border-bottom: 1px solid var(--border); position: relative; }
-    .vc-input {
-      width: 100%; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: rgba(7, 10, 20, 0.88);
-      color: #fff; font-size: 14px; outline: none; margin-bottom: 10px;
-    }
-    .vc-input:focus { border-color: var(--accent2); }
-    .vc-chat-list { flex: 1; overflow-y: auto; padding: 6px; }
-    .vc-chat-item {
-      display: flex; align-items: center; gap: 10px; padding: 10px;
-      border-radius: 14px; cursor: pointer; margin-bottom: 3px;
-    }
-    .vc-chat-item.active, .vc-chat-item:hover { background: rgba(124, 92, 255, 0.18); }
-    .vc-ava {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: #1a1036; display: flex; align-items: center; justify-content: center;
-      font-size: 20px; flex-shrink: 0; overflow: hidden;
-    }
-    .vc-chat-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .vc-chat-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .vc-hit-tag {
-      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.18); color: #7dd3fc; font-size: 10px; font-weight: 700;
-    }
-    .vc-area { flex: 1; display: flex; flex-direction: column; height: 100%; }
-    .vc-chat-hdr {
-      height: 56px; padding: 0 12px; border-bottom: 1px solid var(--border);
-      background: var(--panel); display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-    }
-    .vc-back { display: none; background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
-    .vc-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .vc-msg {
-      max-width: 82%; padding: 10px 13px; border-radius: 16px;
-      font-size: 14px; line-height: 1.45; word-break: break-word; position: relative;
-    }
-    .vc-msg.in { align-self: flex-start; background: rgba(24, 30, 52, 0.9); border: 1px solid var(--border); }
-    .vc-msg.out { align-self: flex-end; background: linear-gradient(135deg, #6d4aff, #ff4d79); }
-    .vc-msg.highlight { outline: 2px solid var(--accent2); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18); }
-    .vc-meta { font-size: 10px; opacity: 0.72; margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px; }
-    .vc-mention { color: #7dd3fc; font-weight: 600; cursor: pointer; text-decoration: underline; }
-    mark { background: rgba(250, 204, 21, 0.35); color: #fff; border-radius: 3px; padding: 0 2px; }
-    .vc-bar {
-      padding: 10px; border-top: 1px solid var(--border); background: var(--panel);
-      display: flex; gap: 8px; flex-shrink: 0;
-    }
-    .vc-send {
-      width: 40px; height: 40px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, #ff4d79, #7c5cff); color: #fff; font-size: 16px; cursor: pointer;
-    }
-    @media (max-width: 720px) {
-      .vc-sidebar { max-width: 100%; }
-      .vc-area { position: absolute; inset: 0; transform: translateX(100%); transition: 0.2s; background: var(--bg); }
-      .vc-main.open .vc-area { transform: translateX(0); }
-      .vc-back { display: inline-block; }
-    }
-    .vc-overlay {
-      position: fixed; inset: 0; background: rgba(4, 6, 15, 0.84); backdrop-filter: blur(14px);
-      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 12px;
-    }
-    .vc-overlay.open { display: flex; }
-    .vc-modal {
-      width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto;
-      background: #121628; border: 1px solid var(--border); border-radius: 24px; padding: 16px 0 18px;
-    }
-    .vc-modal-top {
-      display: flex; justify-content: flex-end; padding: 0 14px;
-    }
-    .vc-btn {
-      width: 100%; padding: 10px 12px; border-radius: 12px; border: none;
-      background: linear-gradient(135deg, #7c5cff, #ff4d79); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .vc-btn-sec { background: rgba(255,255,255,0.09); border: 1px solid var(--border); }
-    .vc-btn-del { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .vc-pill {
-      padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.45);
-      background: rgba(56,189,248,0.16); color: #e0f2fe; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .vc-tabs { display: flex; gap: 4px; margin: 12px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,0.06); }
-    .vc-tab { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 9px; cursor: pointer; }
-    .vc-tab.active { background: rgba(255,255,255,0.15); color: #fff; }
-    .vc-pane { display: none; padding: 0 14px; }
-    .vc-pane.active { display: block; }
-    .vc-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
-    .vc-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
-    .vc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-top: 6px; }
-    .vc-err { display: none; margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(239,68,68,0.2); color: #fca5a5; font-size: 12px; text-align: center; }
-    .vc-toast {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: #121628; border: 1px solid var(--accent2); color: #e0f2fe;
-      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      display: none; z-index: 2000;
+      justify-content: center;
     }
   </style>
 </head>
 <body>
-  <header class="vc-header">
-    <div class="vc-left">
-      <div class="vc-ava" style="width:32px;height:32px;" id="hdrLogo"></div>
-      <div class="vc-brand">Vivochat</div>
-    </div>
-    <div class="vc-right">
-      <button class="vc-chip" id="hdrTonBtn">💎 <span id="hdrTon">1000</span></button>
-      <button class="vc-prof-btn" id="hdrProfBtn"><span class="vc-dot" id="hdrDot"></span><span id="hdrName">Гость</span></button>
-      <button class="vc-icon-btn" id="logoutBtn" title="Выйти">⎋</button>
-    </div>
-  </header>
+  <!-- Живой градиентный фон -->
+  <div class="liquid-bg">
+    <div class="liquid-orb orb-1"></div>
+    <div class="liquid-orb orb-2"></div>
+    <div class="liquid-orb orb-3"></div>
+  </div>
 
-  <div class="vc-main" id="mainBox">
-    <aside class="vc-sidebar">
-      <div class="vc-search">
-        <input class="vc-input" style="margin:0;" id="searchInp" placeholder="Поиск чатов и сообщений...">
+  <!-- Тост-уведомления (вместо alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+
+  <!-- ЭКРАН АВТОРИЗАЦИИ / РЕГИСТРАЦИИ -->
+  <div id="auth-screen" class="auth-screen custom-scroll">
+    <div class="glass-strong capsule-shadow auth-card my-auto spring-in">
+      <!-- Логотип VivoChat 2026 -->
+      <div class="flex flex-col items-center text-center w-full min-w-0">
+        <div id="auth-hero-logo" class="mb-3 shrink-0"></div>
+        <h1 class="text-2xl font-bold tracking-tight whitespace-nowrap">Vivo<span class="accent-text">Chat</span></h1>
+        <p class="text-xs sm:text-sm mt-1" style="color: var(--text-secondary);">Liquid Glass • Мгновенные сообщения</p>
       </div>
-      <div class="vc-chat-list" id="chatList"></div>
-    </aside>
-    <section class="vc-area">
-      <div class="vc-chat-hdr">
-        <button class="vc-back" id="backBtn">←</button>
-        <div class="vc-ava" style="width:36px;height:36px;" id="chatAva"></div>
-        <div style="flex:1;min-width:0;">
-          <div class="vc-chat-title" id="chatTitle">Vivochat Market</div>
-          <div class="vc-chat-sub" id="chatSub">Нажми на @юз</div>
+
+      <!-- Вкладки Вход / Регистрация (Segmented Control) -->
+      <div class="auth-tabs glass">
+        <button id="tab-login" type="button" class="rounded-xl text-sm font-semibold transition-all accent-bg text-white shadow">Вход</button>
+        <button id="tab-register" type="button" class="rounded-xl text-sm font-semibold transition-all" style="color: var(--text-secondary);">Регистрация</button>
+      </div>
+
+      <!-- Форма Входа -->
+      <form id="login-form">
+        <div class="w-full min-w-0">
+          <label class="block text-xs font-medium mb-1.5 ml-1" style="color: var(--text-secondary);">Email</label>
+          <input id="login-email" type="email" required placeholder="you@example.com" class="rounded-2xl glass outline-none focus:ring-2 focus:ring-blue-500/50 transition" />
         </div>
-        <button class="vc-pill" id="pinBtn">📌</button>
-        <button class="vc-pill vc-btn-del" id="delBtn">🗑</button>
+        <div class="w-full min-w-0">
+          <label class="block text-xs font-medium mb-1.5 ml-1" style="color: var(--text-secondary);">Пароль</label>
+          <input id="login-password" type="password" required minlength="6" placeholder="Минимум 6 символов" class="rounded-2xl glass outline-none focus:ring-2 focus:ring-blue-500/50 transition" />
+        </div>
+        <button id="login-submit" type="submit" class="rounded-2xl accent-bg text-white font-semibold text-sm shadow-lg hover:brightness-110 active:scale-[0.98] transition mt-1">
+          Войти в аккаунт
+        </button>
+        <p id="auth-error-login" class="text-xs text-red-400 text-center hidden"></p>
+      </form>
+
+      <!-- Форма Регистрации -->
+      <form id="register-form" class="hidden">
+        <!-- Выбор аватара -->
+        <div class="flex items-center gap-3.5 p-3 rounded-2xl glass w-full min-w-0">
+          <div id="reg-avatar-preview" class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-base shrink-0 overflow-hidden bg-gradient-to-br from-blue-500 to-indigo-600 shadow">
+            VC
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-medium mb-1.5" style="color: var(--text-secondary);">Аватар профиля</div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-grad="from-blue-500 to-indigo-600" class="grad-btn w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 ring-2 ring-white/80"></button>
+              <button type="button" data-grad="from-purple-500 to-pink-500" class="grad-btn w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500"></button>
+              <button type="button" data-grad="from-emerald-400 to-cyan-500" class="grad-btn w-6 h-6 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500"></button>
+              <button type="button" data-grad="from-orange-400 to-rose-500" class="grad-btn w-6 h-6 rounded-full bg-gradient-to-br from-orange-400 to-rose-500"></button>
+              <label class="px-2.5 py-1 rounded-full glass text-[11px] font-medium cursor-pointer hover:brightness-110 transition whitespace-nowrap">
+                Фото
+                <input id="reg-avatar-file" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full min-w-0">
+          <label class="block text-xs font-medium mb-1.5 ml-1" style="color: var(--text-secondary);">Имя</label>
+          <input id="reg-name" type="text" required placeholder="Алиса" class="rounded-2xl glass outline-none focus:ring-2 focus:ring-blue-500/50 transition" />
+        </div>
+
+        <div class="w-full min-w-0">
+          <label class="block text-xs font-medium mb-1.5 ml-1" style="color: var(--text-secondary);">Никнейм (@)</label>
+          <input id="reg-username" type="text" required placeholder="alice_2026" class="rounded-2xl glass outline-none focus:ring-2 focus:ring-blue-500/50 transition" />
+          <p id="reg-username-hint" class="text-[11px] ml-1 mt-1" style="color: var(--text-secondary);">Только латиница, цифры и _ (мин. 4 символа)</p>
+        </div>
+
+        <div class="w-full min-w-0">
+          <label class="block text-xs font-medium mb-1.5 ml-1" style="color: var(--text-secondary);">Email</label>
+          <input id="reg-email" type="email" required placeholder="alice@example.com" class="rounded-2xl glass outline-none focus:ring-2 focus:ring-blue-500/50 transition" />
+        </div>
+
+        <div class="w-full min-w-0">
+          <label class="block text-xs font-medium mb-1.5 ml-1" style="color: var(--text-secondary);">Пароль</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="Минимум 6 символов" class="rounded-2xl glass outline-none focus:ring-2 focus:ring-blue-500/50 transition" />
+        </div>
+
+        <button id="reg-submit" type="submit" class="rounded-2xl accent-bg text-white font-semibold text-sm shadow-lg hover:brightness-110 active:scale-[0.98] transition mt-1">
+          Создать аккаунт
+        </button>
+        <p id="auth-error-reg" class="text-xs text-red-400 text-center hidden"></p>
+      </form>
+
+      <!-- Бейдж статуса облачной синхронизации (отдельная строка без absolute) -->
+      <div class="pt-3 border-t border-white/10 text-center w-full">
+        <p class="text-[11px] font-medium" style="color: var(--text-secondary);" id="storage-status-badge">
+          Подключение к облаку VivoChat 2026...
+        </p>
       </div>
-      <div class="vc-msgs" id="msgsBox"></div>
-      <div class="vc-bar">
-        <input class="vc-input" style="margin:0;flex:1;" id="msgInp" placeholder="Написать сообщение...">
-        <button class="vc-send" id="sendBtn">➤</button>
+    </div>
+  </div>
+
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС МЕССЕНДЖЕРА -->
+  <div id="app-screen" class="hidden relative z-10 w-full h-full flex overflow-hidden">
+    <!-- ДЕСКТОПНАЯ ПЛАВАЮЩАЯ БОКОВАЯ ПАНЕЛЬ НАВИГАЦИИ -->
+    <aside class="hidden md:flex flex-col items-center justify-between w-[76px] py-5 px-2 z-20">
+      <div class="glass-strong capsule-shadow rounded-[28px] p-2 flex flex-col items-center gap-2">
+        <div id="sidebar-brand-logo" class="mb-1 cursor-pointer" title="VivoChat 2026"></div>
+        <button data-tab="chats" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center transition-all" title="Чаты">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </button>
+        <button data-tab="contacts" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center transition-all" title="Контакты">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <button data-tab="search" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center transition-all" title="Поиск">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        </button>
+        <button data-tab="profile" class="nav-btn w-12 h-12 rounded-2xl flex items-center justify-center transition-all" title="Профиль">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </button>
+      </div>
+      <button id="desktop-theme-btn" class="glass-strong capsule-shadow w-12 h-12 rounded-full flex items-center justify-center hover:scale-105 transition" title="Сменить тему">
+        <span id="desktop-theme-icon" class="text-lg">🌙</span>
+      </button>
+    </aside>
+
+    <!-- ЛЕВАЯ КОЛОНКА (СПИСОК ЧАТОВ / КОНТАКТЫ / ПОИСК / ПРОФИЛЬ) -->
+    <section id="left-pane" class="w-full md:w-[370px] lg:w-[400px] h-full flex flex-col shrink-0 md:py-3 md:pr-3 relative z-10">
+      <div class="w-full h-full flex flex-col md:rounded-[30px] glass-strong md:capsule-shadow overflow-hidden">
+        <!-- ЗАГОЛОВОК ПАНЕЛИ -->
+        <header class="px-4 pt-4 pb-3 safe-pt flex items-center justify-between gap-2 shrink-0">
+          <h2 id="panel-title" class="text-xl font-bold tracking-tight">Чаты</h2>
+          <div class="flex items-center gap-2">
+            <button id="header-new-chat-btn" class="w-9 h-9 rounded-full glass flex items-center justify-center hover:brightness-110 transition" title="Новый чат по @username">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- КОНТЕНТ ВКЛАДКИ: ЧАТЫ -->
+        <div id="view-chats" class="flex-1 flex flex-col overflow-hidden">
+          <!-- Быстрый поиск по чатам -->
+          <div class="px-4 pb-2.5">
+            <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl glass">
+              <svg class="w-4 h-4 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+              <input id="chat-filter-input" type="text" placeholder="Поиск чатов или @username" class="bg-transparent outline-none text-sm w-full placeholder:opacity-60" />
+            </div>
+          </div>
+
+          <!-- Папки чатов -->
+          <div class="px-4 pb-2.5 flex items-center gap-2 overflow-x-auto custom-scroll shrink-0">
+            <button data-folder="all" class="folder-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all accent-bg text-white whitespace-nowrap">Все</button>
+            <button data-folder="personal" class="folder-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all glass whitespace-nowrap" style="color: var(--text-secondary);">Личные</button>
+            <button data-folder="channels" class="folder-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all glass whitespace-nowrap" style="color: var(--text-secondary);">Каналы</button>
+          </div>
+
+          <!-- Список диалогов -->
+          <div id="chat-list" class="flex-1 overflow-y-auto custom-scroll px-2.5 pb-24 md:pb-4 space-y-1"></div>
+        </div>
+
+        <!-- КОНТЕНТ ВКЛАДКИ: КОНТАКТЫ -->
+        <div id="view-contacts" class="hidden flex-1 flex flex-col overflow-hidden">
+          <div id="contacts-list" class="flex-1 overflow-y-auto custom-scroll px-3 pb-24 md:pb-4 space-y-1.5 pt-1"></div>
+        </div>
+
+        <!-- КОНТЕНТ ВКЛАДКИ: ГЛОБАЛЬНЫЙ ПОИСК ПО @USERNAME -->
+        <div id="view-search" class="hidden flex-1 flex flex-col overflow-hidden">
+          <div class="px-4 pb-3">
+            <div class="flex items-center gap-2 px-3.5 py-3 rounded-2xl glass ring-1 ring-white/10">
+              <span class="font-semibold accent-text">@</span>
+              <input id="global-search-input" type="text" placeholder="Введите никнейм (например, telegram)" class="bg-transparent outline-none text-sm w-full" />
+              <button id="clear-search-btn" class="hidden opacity-60 hover:opacity-100 text-xs px-1">✕</button>
+            </div>
+            <p class="text-[11px] mt-2 ml-1" style="color: var(--text-secondary);">Поиск в реальном времени среди всех пользователей</p>
+          </div>
+          <div id="search-results" class="flex-1 overflow-y-auto custom-scroll px-3 pb-24 md:pb-4 space-y-2"></div>
+        </div>
+
+        <!-- КОНТЕНТ ВКЛАДКИ: ПРОФИЛЬ И НАСТРОЙКИ -->
+        <div id="view-profile" class="hidden flex-1 overflow-y-auto custom-scroll px-4 pb-28 md:pb-6 space-y-4">
+          <!-- Карточка профиля -->
+          <div class="glass rounded-[26px] p-5 flex flex-col items-center text-center relative">
+            <div id="profile-avatar" class="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-bold overflow-hidden shadow-xl mb-3 ring-4 ring-white/10"></div>
+            <h3 id="profile-name" class="text-xl font-bold"></h3>
+            <button id="copy-username-btn" class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full accent-soft-bg accent-text text-xs font-semibold hover:brightness-110 transition">
+              <span id="profile-username"></span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </button>
+            <p id="profile-email" class="text-xs mt-2" style="color: var(--text-secondary);"></p>
+            <p id="profile-bio" class="text-sm mt-2.5 px-2 leading-relaxed"></p>
+            <button id="open-edit-profile-btn" class="mt-4 w-full py-2.5 rounded-2xl glass text-sm font-semibold hover:brightness-110 transition">
+              Редактировать профиль
+            </button>
+          </div>
+
+          <!-- Настройки интерфейса -->
+          <div class="glass rounded-[26px] p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold">Тема оформления</div>
+                <div class="text-xs" style="color: var(--text-secondary);">Liquid Glass Dark / Light</div>
+              </div>
+              <button id="toggle-theme-btn" class="px-4 py-2 rounded-full glass text-xs font-semibold hover:brightness-110 transition">
+                Тёмная
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-white/10">
+              <div class="text-sm font-semibold mb-2.5">Акцентный цвет</div>
+              <div class="flex items-center gap-3">
+                <button data-accent="#3b82f6" data-soft="rgba(59,130,246,0.16)" class="accent-dot w-9 h-9 rounded-full bg-blue-500 ring-2 ring-white/80 transition hover:scale-110" title="Telegram Blue"></button>
+                <button data-accent="#8b5cf6" data-soft="rgba(139,92,246,0.16)" class="accent-dot w-9 h-9 rounded-full bg-violet-500 transition hover:scale-110" title="Фиолетовый"></button>
+                <button data-accent="#10b981" data-soft="rgba(16,185,129,0.16)" class="accent-dot w-9 h-9 rounded-full bg-emerald-500 transition hover:scale-110" title="Изумрудный"></button>
+                <button data-accent="#ec4899" data-soft="rgba(236,72,153,0.16)" class="accent-dot w-9 h-9 rounded-full bg-pink-500 transition hover:scale-110" title="Розовый"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Выход -->
+          <button id="logout-btn" class="w-full py-3.5 rounded-2xl glass text-red-400 font-semibold text-sm hover:bg-red-500/10 transition">
+            Выйти из аккаунта
+          </button>
+
+          <!-- О приложении VivoChat -->
+          <div class="glass rounded-[26px] p-4 flex items-center gap-3.5">
+            <div id="profile-about-logo" class="shrink-0"></div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold tracking-tight">VivoChat <span class="accent-text">2026</span></div>
+              <div class="text-[11px] leading-snug mt-0.5" style="color: var(--text-secondary);">Liquid Glass Edition • Анимированный векторный интерфейс</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
-  </div>
 
-  <!-- МОДАЛКА (БЕЗ БАННЕРА) -->
-  <div class="vc-overlay" id="modalBox">
-    <div class="vc-modal">
-      <div class="vc-modal-top">
-        <button class="vc-pill" id="closeModalBtn">×</button>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:center;padding:4px 14px 0;">
-        <div class="vc-ava" style="width:76px;height:76px;border:3px solid rgba(124,92,255,0.45);" id="modalAva"></div>
-        <div style="font-size:19px;font-weight:800;margin-top:8px;" id="profName">Гость</div>
-        <div style="font-size:12px;color:var(--muted);margin:3px 0 6px;" id="profStatus">🟢 Online</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;" id="wornBox"></div>
-      </div>
-
-      <div class="vc-tabs">
-        <button class="vc-tab active" data-pane="profile">Профиль</button>
-        <button class="vc-tab" data-pane="nft">💎 NFT</button>
-        <button class="vc-tab" data-pane="channels">Каналы</button>
-        <button class="vc-tab" data-pane="settings">Настр.</button>
-        <button class="vc-tab" data-pane="admin" id="adminTab" style="display:none;">⚙ Admin</button>
-      </div>
-
-      <div class="vc-pane active" id="pane-profile">
-        <div class="vc-card">
-          <div class="vc-title">Статус</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
-            <button class="vc-btn vc-btn-sec" data-st="🟢|Online|#22c55e">🟢 Online</button>
-            <button class="vc-btn vc-btn-sec" data-st="🔴|Не беспокоить|#ef4444">🔴 Не беспокоить</button>
-            <button class="vc-btn vc-btn-sec" data-st="🟡|Отошёл|#f59e0b">🟡 Отошёл</button>
-            <button class="vc-btn vc-btn-sec" data-st="💎|Торгую NFT|#38bdf8">💎 Торгую NFT</button>
+    <!-- ПРАВАЯ КОЛОНКА (АКТИВНЫЙ ЧАТ) -->
+    <main id="chat-pane" class="hidden md:flex flex-1 h-full flex-col md:py-3 md:pr-3 relative z-10 chat-wallpaper">
+      <div class="w-full h-full flex flex-col md:rounded-[30px] glass-strong md:capsule-shadow overflow-hidden relative">
+        <!-- Заглушка, если чат не выбран -->
+        <div id="empty-chat-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-20 h-20 rounded-[28px] glass flex items-center justify-center mb-4">
+            <svg class="w-10 h-10 accent-text" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
           </div>
-          <input class="vc-input" id="customStatusInp" placeholder="Свой статус...">
-          <button class="vc-btn vc-btn-sec" id="saveStatusBtn">Обновить статус</button>
+          <h3 class="text-lg font-semibold">Выберите чат</h3>
+          <p class="text-sm mt-1 max-w-xs" style="color: var(--text-secondary);">Выберите диалог из списка слева или найдите собеседника по @username</p>
         </div>
-        <div class="vc-card">
-          <div class="vc-title">Аватар</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;" id="emojiRow"></div>
-          <button class="vc-btn vc-btn-sec" id="resetAvaBtn">Вернуть SVG-логотип</button>
-        </div>
-        <div class="vc-card">
-          <div class="vc-title">Данные</div>
-          <input class="vc-input" id="nameInp" placeholder="Имя">
-          <input class="vc-input" id="userInp" placeholder="username">
-          <input class="vc-input" id="bioInp" placeholder="О себе">
-          <button class="vc-btn" id="saveProfBtn">Сохранить профиль</button>
-        </div>
-      </div>
 
-      <div class="vc-pane" id="pane-nft">
-        <div class="vc-card">
-          <div class="vc-title">Баланс: <span id="nftTon">1000</span> TON</div>
-          <input class="vc-input" id="mintInp" placeholder="Новый NFT-юз (например: Bogvc)">
-          <button class="vc-btn" id="mintBtn">Сминтить (150 TON)</button>
-        </div>
-        <div class="vc-card">
-          <div class="vc-title">Мои NFT-юзы</div>
-          <div id="myNftList"></div>
-        </div>
-        <div class="vc-card">
-          <div class="vc-title">Маркет</div>
-          <div id="marketList"></div>
-        </div>
-      </div>
+        <!-- АКТИВНЫЙ ДИАЛОГ -->
+        <div id="active-chat-container" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+          <!-- Шапка чата -->
+          <header class="px-3 sm:px-5 py-3 safe-pt glass border-b border-white/10 flex items-center justify-between gap-2 shrink-0 z-10">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <button id="back-to-chats-btn" class="md:hidden w-9 h-9 rounded-full glass flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <div id="chat-header-clickable" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
+                <div id="chat-header-avatar" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden shadow"></div>
+                <div class="min-w-0">
+                  <div id="chat-header-name" class="text-sm sm:text-base font-semibold truncate"></div>
+                  <div id="chat-header-status" class="text-[11px] truncate" style="color: var(--text-secondary);"></div>
+                </div>
+              </div>
+            </div>
+            <button id="chat-info-btn" class="w-9 h-9 rounded-full glass flex items-center justify-center shrink-0 hover:brightness-110 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>
+            </button>
+          </header>
 
-      <div class="vc-pane" id="pane-channels">
-        <div class="vc-card">
-          <div class="vc-title">Создать канал</div>
-          <input class="vc-input" id="chNameInp" placeholder="Название канала">
-          <button class="vc-btn" id="createChBtn">+ Создать</button>
-        </div>
-      </div>
+          <!-- Область сообщений -->
+          <div id="messages-area" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-5 py-4 space-y-2.5"></div>
 
-      <div class="vc-pane" id="pane-settings">
-        <div class="vc-card">
-          <div class="vc-title">Сохранение</div>
-          <div id="saveTime" style="font-size:12px;color:#7dd3fc;margin-bottom:8px;">Автосохранение активно</div>
-          <button class="vc-btn" id="manualSaveBtn">💾 Сохранить сейчас</button>
-        </div>
-      </div>
+          <!-- Панель эмодзи -->
+          <div id="emoji-picker" class="hidden mx-3 sm:mx-5 mb-2 p-2.5 rounded-2xl glass-strong capsule-shadow grid grid-cols-8 sm:grid-cols-10 gap-1.5 text-xl spring-in"></div>
 
-      <div class="vc-pane" id="pane-admin">
-        <div class="vc-card">
-          <div class="vc-title">Выдача TON (только @admin)</div>
-          <input class="vc-input" type="number" id="giveTonInp" value="500">
-          <button class="vc-btn" id="giveTonBtn">💎 Выдать TON</button>
-        </div>
-        <div class="vc-card">
-          <button class="vc-btn vc-btn-del" id="resetAllBtn">Сбросить все данные</button>
+          <!-- Поле ввода сообщения -->
+          <footer class="px-3 sm:px-4 pt-2 safe-pb shrink-0">
+            <form id="message-form" class="flex items-end gap-2 glass-strong capsule-shadow rounded-[26px] p-1.5 pl-2.5">
+              <button id="emoji-toggle-btn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 transition text-lg shrink-0" title="Эмодзи">😊</button>
+              <textarea id="message-input" rows="1" placeholder="Сообщение..." class="flex-1 bg-transparent outline-none resize-none text-sm py-2 max-h-28 leading-5 placeholder:opacity-60"></textarea>
+              <button id="send-message-btn" type="submit" class="w-10 h-10 rounded-full accent-bg text-white flex items-center justify-center shrink-0 shadow-md hover:brightness-110 active:scale-95 transition">
+                <svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </button>
+            </form>
+          </footer>
         </div>
       </div>
+    </main>
+
+    <!-- МОБИЛЬНЫЙ ПЛАВАЮЩИЙ КАПСУЛА-ТАББАР (iOS 26 / Telegram 2026) -->
+    <nav id="mobile-tabbar" class="md:hidden fixed left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-[380px] glass-strong capsule-shadow rounded-full px-2 py-1.5 flex items-center justify-around" style="bottom: calc(var(--safe-bottom) + 12px);">
+      <button data-tab="chats" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        <span class="text-[10px] font-semibold">Чаты</span>
+      </button>
+      <button data-tab="contacts" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-semibold">Контакты</span>
+      </button>
+      <button data-tab="search" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <span class="text-[10px] font-semibold">Поиск</span>
+      </button>
+      <button data-tab="profile" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-full transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px] font-semibold">Профиль</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: РЕДАКТИРОВАНИЕ ПРОФИЛЯ -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-strong capsule-shadow w-full max-w-md rounded-[30px] p-6 spring-in space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Редактировать профиль</h3>
+        <button id="close-edit-modal" class="w-8 h-8 rounded-full glass flex items-center justify-center">✕</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="edit-avatar-preview" class="w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-bold overflow-hidden shrink-0"></div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-grad="from-blue-500 to-indigo-600" class="edit-grad-btn w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600"></button>
+          <button type="button" data-grad="from-purple-500 to-pink-500" class="edit-grad-btn w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-pink-500"></button>
+          <button type="button" data-grad="from-emerald-400 to-cyan-500" class="edit-grad-btn w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500"></button>
+          <button type="button" data-grad="from-orange-400 to-rose-500" class="edit-grad-btn w-7 h-7 rounded-full bg-gradient-to-br from-orange-400 to-rose-500"></button>
+          <label class="px-3 py-1.5 rounded-full glass text-xs font-medium cursor-pointer">
+            Загрузить фото
+            <input id="edit-avatar-file" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs mb-1 ml-1" style="color: var(--text-secondary);">Имя</label>
+          <input id="edit-name" type="text" class="w-full px-4 py-2.5 rounded-2xl glass outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs mb-1 ml-1" style="color: var(--text-secondary);">@username</label>
+          <input id="edit-username" type="text" class="w-full px-4 py-2.5 rounded-2xl glass outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs mb-1 ml-1" style="color: var(--text-secondary);">О себе</label>
+          <textarea id="edit-bio" rows="3" class="w-full px-4 py-2.5 rounded-2xl glass outline-none text-sm resize-none"></textarea>
+        </div>
+      </div>
+      <button id="save-profile-btn" class="w-full py-3 rounded-2xl accent-bg text-white font-semibold text-sm hover:brightness-110 transition">
+        Сохранить изменения
+      </button>
     </div>
   </div>
 
-  <!-- АВТОРИЗАЦИЯ -->
-  <div class="vc-overlay open" id="authBox">
-    <div class="vc-modal" style="padding:20px;">
-      <div class="vc-ava" style="width:64px;height:64px;margin:0 auto 8px;" id="authLogo"></div>
-      <div style="text-align:center;font-size:22px;font-weight:800;">Vivochat</div>
-      <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:12px;">Вход и регистрация</div>
-      <div class="vc-tabs" style="margin:0 0 12px;">
-        <button class="vc-tab active" id="tabLogin">Вход</button>
-        <button class="vc-tab" id="tabReg">Регистрация</button>
-      </div>
-      <div class="vc-err" id="authErr"></div>
-      <form id="loginForm">
-        <input class="vc-input" id="loginId" placeholder="Email или @username">
-        <input class="vc-input" type="password" id="loginPass" placeholder="Пароль">
-        <button class="vc-btn" type="submit">Войти</button>
-      </form>
-      <form id="regForm" style="display:none;">
-        <input class="vc-input" id="regName" placeholder="Имя">
-        <input class="vc-input" id="regUser" placeholder="@username (например: admin)">
-        <input class="vc-input" type="email" id="regEmail" placeholder="email@site.com">
-        <input class="vc-input" type="password" id="regPass" placeholder="Пароль (от 4 символов)">
-        <button class="vc-btn" type="submit">Создать аккаунт</button>
-      </form>
+  <!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ СОБЕСЕДНИКА -->
+  <div id="peer-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="glass-strong capsule-shadow w-full max-w-sm rounded-[30px] p-6 spring-in text-center relative">
+      <button id="close-peer-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full glass flex items-center justify-center">✕</button>
+      <div id="peer-avatar" class="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-bold mx-auto overflow-hidden shadow-xl mb-3"></div>
+      <h3 id="peer-name" class="text-xl font-bold"></h3>
+      <div id="peer-username" class="text-sm font-medium accent-text mt-0.5"></div>
+      <div id="peer-status" class="text-xs mt-1" style="color: var(--text-secondary);"></div>
+      <p id="peer-bio" class="text-sm mt-3 leading-relaxed"></p>
+      <button id="peer-write-btn" class="mt-5 w-full py-3 rounded-2xl accent-bg text-white font-semibold text-sm hover:brightness-110 transition">
+        Написать сообщение
+      </button>
     </div>
   </div>
 
-  <div class="vc-toast" id="toast">Сохранено ✓</div>
+  <!-- ПОПАП РЕАКЦИЙ -->
+  <div id="reaction-popover" class="hidden fixed z-[60] glass-strong capsule-shadow rounded-full px-2.5 py-1.5 flex items-center gap-1.5 spring-in">
+    <button class="react-choice text-xl hover:scale-125 transition" data-emoji="❤️">❤️</button>
+    <button class="react-choice text-xl hover:scale-125 transition" data-emoji="👍">👍</button>
+    <button class="react-choice text-xl hover:scale-125 transition" data-emoji="🔥">🔥</button>
+    <button class="react-choice text-xl hover:scale-125 transition" data-emoji="😂">😂</button>
+    <button class="react-choice text-xl hover:scale-125 transition" data-emoji="😮">😮</button>
+    <button class="react-choice text-xl hover:scale-125 transition" data-emoji="👏">👏</button>
+  </div>
 
   <script>
-    const LOGO_SVG = '<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" rx="28" fill="#1b0d38"/><circle cx="60" cy="60" r="38" fill="#ff4d79"/><path d="M40 44 L60 78 L80 44" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const EMOJIS = ['😎','🔥','🚀','💎','🎧','⚡','🎮','🌙'];
+    // =========================================================================
+    // КОНФИГУРАЦИЯ И ИНИЦИАЛИЗАЦИЯ FIREBASE (Compat v10.12.2 + RTDB)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzwBdVGVS8eZ97vcqRFQT9Ouj19-mArIw",
+      authDomain: "vivochat-b63ca.firebaseapp.com",
+      databaseURL: "https://vivochat-b63ca-default-rtdb.firebaseio.com",
+      projectId: "vivochat-b63ca",
+      storageBucket: "vivochat-b63ca.firebasestorage.app",
+      messagingSenderId: "912583481491",
+      appId: "1:912583481491:web:43638dcf99179ba2881566",
+      measurementId: "G-2D2TXXJDGE"
+    };
 
-    const readLS = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-    const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    let auth = null;
+    let rtdb = null;
+    let firebaseReady = false;
+    let usersUnsub = null;
+    let activeMessagesRef = null;
+    let activeMessagesCb = null;
 
-    let users = readLS('vc_u', []);
-    let session = readLS('vc_s', null);
-    let ton = Number(localStorage.getItem('vc_ton') || 1000);
-    let avatar = localStorage.getItem('vc_ava') || '__SVG__';
-    let status = readLS('vc_st', { e: '🟢', t: 'Online', c: '#22c55e' });
-    let owned = readLS('vc_nft_own', [
-      { h: 'admin', eq: true, sale: 0 },
-      { h: 'Bogvc', eq: true, sale: 0 }
-    ]);
-    let market = readLS('vc_nft_mkt', [
-      { h: 'scam2eu', p: 950 }, { h: 'bogskaz', p: 780 }, { h: 'skazivaet', p: 420 }, { h: 'vipersonic', p: 610 }
-    ]);
-    let chats = readLS('vc_chats', [
-      { id: 'mkt', title: 'Vivochat Market', ava: '__SVG__', sub: 'Канал NFT-юзов', pinned: true, msgs: [{ id: 'm1', a: 'Bot', out: false, t: '19:00', text: 'Доступны: @scam2eu, @bogskaz, @skazivaet, @vipersonic' }] },
-      { id: 'gen', title: 'Общий чат', ava: '💬', sub: 'Чат', pinned: false, msgs: [{ id: 'm2', a: 'Admin', out: false, t: '18:55', text: 'Добро пожаловать в Vivochat!' }] }
-    ]);
-    let activeId = (chats[0] && chats[0].id) || 'mkt';
-    let highlightMsgId = null;
+    // Встроенные системные контакты
+    const BUILTIN_USERS = [
+      {
+        uid: 'saved_messages',
+        name: 'Избранное',
+        username: 'saved_messages',
+        email: 'notes@vivochat.local',
+        bio: 'Ваши личные заметки, ссылки и важные сообщения.',
+        grad: 'from-sky-400 to-blue-600',
+        avatarUrl: '',
+        online: true,
+        isSaved: true,
+        type: 'personal'
+      },
+      {
+        uid: 'bot_telegram',
+        name: 'VivoChat News / Поддержка',
+        username: 'vivochat',
+        email: 'support@vivochat.app',
+        bio: 'Официальный канал обновлений и поддержка VivoChat 2026 • Liquid Glass Design.',
+        grad: 'from-blue-500 to-indigo-600',
+        avatarUrl: '',
+        online: true,
+        verified: true,
+        isVivoOfficial: true,
+        type: 'channels'
+      },
+      {
+        uid: 'bot_design',
+        name: 'Liquid Glass UI',
+        username: 'liquid_ui',
+        email: 'ui@vivochat.app',
+        bio: 'Концепты интерфейсов iOS 26 и полупрозрачного дизайна.',
+        grad: 'from-purple-500 to-pink-500',
+        avatarUrl: '',
+        online: true,
+        type: 'channels'
+      }
+    ];
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.style.display = 'block';
-      clearTimeout(toast._t); toast._t = setTimeout(() => el.style.display = 'none', 1800);
+    const EMOJIS = ['😀','😂','😍','🥰','😎','🥳','🤔','😮','😭','🔥','❤️','👍','👎','👏','🙏','🎉','✨','💯','🚀','💎','🌟','☕','🎵','📱','💬','✅','⚡','🌙','☀️','🍀'];
+
+    const state = {
+      currentUser: null,
+      users: [...BUILTIN_USERS],
+      messages: [], // Текущие сообщения активного чата
+      lastMessagesByChat: {}, // Кэш последних сообщений для списка чатов
+      activeTab: 'chats',
+      activeFolder: 'all',
+      activeChatPeerId: null,
+      regGrad: 'from-blue-500 to-indigo-600',
+      regAvatarUrl: '',
+      editGrad: 'from-blue-500 to-indigo-600',
+      editAvatarUrl: '',
+      reactionTargetMsgId: null,
+      theme: 'dark'
+    };
+
+    // Хелперы UI
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = 'info') {
+      const container = $('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'border-red-400/40 text-red-200' : type === 'success' ? 'border-emerald-400/40 text-emerald-200' : 'border-white/20';
+      el.className = `glass-strong capsule-shadow px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium text-center border ${color} spring-in`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; el.style.transition = '0.25s'; setTimeout(() => el.remove(), 260); }, 3200);
     }
 
-    function saveAll(show) {
-      writeLS('vc_u', users); writeLS('vc_s', session); writeLS('vc_st', status);
-      writeLS('vc_nft_own', owned); writeLS('vc_nft_mkt', market); writeLS('vc_chats', chats);
-      try { localStorage.setItem('vc_ton', String(ton)); localStorage.setItem('vc_ava', avatar); } catch {}
-      document.getElementById('saveTime').textContent = 'Сохранено: ' + new Date().toTimeString().slice(0, 8);
-      if (show) toast('Сохранено ✓');
+    function translateFirebaseError(err) {
+      const code = (err && err.code) || '';
+      const msg = (err && err.message) || '';
+      if (code === 'auth/email-already-in-use') return 'Этот email уже зарегистрирован. Перейдите во вкладку «Вход».';
+      if (code === 'auth/invalid-email') return 'Некорректный формат email.';
+      if (code === 'auth/weak-password') return 'Пароль слишком простой (минимум 6 символов).';
+      if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+        return 'Неверный email или пароль.';
+      }
+      if (code === 'auth/too-many-requests') return 'Слишком много попыток. Подождите немного и попробуйте снова.';
+      if (code === 'auth/network-request-failed') return 'Ошибка сети. Проверьте подключение к интернету.';
+      if (code === 'PERMISSION_DENIED' || msg.toLowerCase().includes('permission_denied')) {
+        return 'Доступ к базе данных закрыт. Проверьте правила безопасности Realtime Database в Firebase Console.';
+      }
+      return msg || 'Произошла ошибка. Попробуйте ещё раз.';
     }
 
-    function renderAva(el, val) {
-      if (!el) return;
-      if (val === '__SVG__') el.innerHTML = LOGO_SVG;
-      else el.textContent = val || '😎';
+    function getInitials(name = '?') {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return name.slice(0, 2).toUpperCase();
     }
 
-    function isAdmin() {
-      return ((session && session.username) || '').replace(/^@/, '').toLowerCase() === 'admin';
+    // Генератор уникального анимированного SVG-логотипа VivoChat (Liquid Glass)
+    let vivoSvgSeq = 0;
+    function createVivoLogoHTML({ size = 84, circle = false, compact = false } = {}) {
+      const p = `vc${++vivoSvgSeq}_`;
+      const rxClip = circle ? 124 : 62;
+      const rxRim = circle ? 123 : 61;
+      const cls = ['vivo-logo', circle ? 'is-circle' : '', compact ? 'is-compact' : ''].filter(Boolean).join(' ');
+      return `
+        <div class="${cls}" style="width:${size}px;height:${size}px;" aria-label="VivoChat">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+            <defs>
+              <linearGradient id="${p}bgMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#040712"/>
+                <stop offset="42%" stop-color="#0D1947"/>
+                <stop offset="78%" stop-color="#0B2942"/>
+                <stop offset="100%" stop-color="#071226"/>
+              </linearGradient>
+              <radialGradient id="${p}auraCyan" cx="18%" cy="14%" r="65%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.92"/>
+                <stop offset="38%" stop-color="#2563EB" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#040712" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="${p}auraMagenta" cx="88%" cy="84%" r="62%">
+                <stop offset="0%" stop-color="#E879F9" stop-opacity="0.58"/>
+                <stop offset="42%" stop-color="#7C3AED" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#040712" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="${p}auraAqua" cx="76%" cy="22%" r="42%">
+                <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="${p}bubbleBody" x1="8%" y1="4%" x2="92%" y2="96%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.99"/>
+                <stop offset="28%" stop-color="#E0F2FE" stop-opacity="0.88"/>
+                <stop offset="62%" stop-color="#BAE6FD" stop-opacity="0.62"/>
+                <stop offset="100%" stop-color="#818CF8" stop-opacity="0.44"/>
+              </linearGradient>
+              <linearGradient id="${p}chromaRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                <stop offset="20%" stop-color="#67E8F9" stop-opacity="0.85"/>
+                <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+                <stop offset="78%" stop-color="#C084FC" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.92"/>
+              </linearGradient>
+              <linearGradient id="${p}vFacetL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00F5D4"/>
+                <stop offset="45%" stop-color="#00BBF9"/>
+                <stop offset="100%" stop-color="#3B82F6"/>
+              </linearGradient>
+              <linearGradient id="${p}vFacetR" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60A5FA"/>
+                <stop offset="52%" stop-color="#6366F1"/>
+                <stop offset="100%" stop-color="#D946EF"/>
+              </linearGradient>
+              <linearGradient id="${p}caustic" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="${p}liveOrb" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#5EEAD4"/>
+                <stop offset="55%" stop-color="#22D3EE"/>
+                <stop offset="100%" stop-color="#3B82F6"/>
+              </linearGradient>
+              <clipPath id="${p}squircleClip">
+                <rect x="4" y="4" width="248" height="248" rx="${rxClip}"/>
+              </clipPath>
+              <filter id="${p}softBlur" x="-45%" y="-45%" width="190%" height="190%">
+                <feGaussianBlur stdDeviation="16"/>
+              </filter>
+              <filter id="${p}glassElevation" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#020617" flood-opacity="0.62"/>
+                <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0EA5E9" flood-opacity="0.22"/>
+              </filter>
+              <filter id="${p}neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="5" result="b"/>
+                <feMerge>
+                  <feMergeNode in="b"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g clip-path="url(#${p}squircleClip)">
+              <rect x="4" y="4" width="248" height="248" fill="url(#${p}bgMain)"/>
+              <rect x="4" y="4" width="248" height="248" fill="url(#${p}auraCyan)"/>
+              <rect x="4" y="4" width="248" height="248" fill="url(#${p}auraMagenta)"/>
+              <rect x="4" y="4" width="248" height="248" fill="url(#${p}auraAqua)"/>
+              <g class="bg-orbs">
+                <ellipse cx="78" cy="76" rx="62" ry="44" transform="rotate(-18 78 76)" fill="#38BDF8" fill-opacity="0.22" filter="url(#${p}softBlur)"/>
+                <ellipse cx="184" cy="182" rx="60" ry="42" transform="rotate(-24 184 182)" fill="#C084FC" fill-opacity="0.22" filter="url(#${p}softBlur)"/>
+              </g>
+              <circle cx="128" cy="128" r="96" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.2"/>
+              <circle cx="128" cy="128" r="76" fill="none" stroke="#67E8F9" stroke-opacity="0.16" stroke-width="1"/>
+              <path d="M12 48 C12 24 30 10 54 10 H202 C226 10 244 24 244 48 C192 92 64 92 12 48 Z" fill="#FFFFFF" fill-opacity="0.13"/>
+            </g>
+            <g filter="url(#${p}glassElevation)">
+              <path d="M128 52 C175 52 210 84 210 124 C210 164 175 196 128 196 C115 196 102 193 91 188 L59 205 C53 208 48 202 51 196 L64 166 C52 154 46 140 46 124 C46 84 81 52 128 52 Z" fill="url(#${p}bubbleBody)" stroke="url(#${p}chromaRim)" stroke-width="2.2"/>
+              <path d="M64 106 C74 74 100 59 128 59 C156 59 182 73 192 99 C160 83 96 83 64 106 Z" fill="#FFFFFF" fill-opacity="0.52"/>
+              <path d="M84 174 Q128 186 172 172" fill="none" stroke="url(#${p}caustic)" stroke-width="2.2" stroke-linecap="round"/>
+              <g filter="url(#${p}neonGlow)">
+                <path d="M82 96 H108 L128 138 L128 168 L119 168 Z" fill="url(#${p}vFacetL)"/>
+                <path d="M174 96 H148 L128 138 L128 168 L137 168 Z" fill="url(#${p}vFacetR)"/>
+              </g>
+              <path d="M128 138 L128 167" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M85 99 H106" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round"/>
+              <path d="M150 99 H171" stroke="#E0F2FE" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>
+              <g class="live-dot">
+                <circle cx="182" cy="80" r="16.5" fill="#09132B" fill-opacity="0.45"/>
+                <circle cx="182" cy="80" r="12" fill="url(#${p}liveOrb)" stroke="#FFFFFF" stroke-width="2.8"/>
+                <circle cx="178.5" cy="76.5" r="3.4" fill="#FFFFFF" fill-opacity="0.95"/>
+              </g>
+            </g>
+            <rect x="5" y="5" width="246" height="246" rx="${rxRim}" fill="none" stroke="url(#${p}chromaRim)" stroke-width="2.6"/>
+          </svg>
+        </div>
+      `;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    function renderAvatar(el, user) {
+      if (!el || !user) return;
+      el.className = el.className.replace(/from-\S+|to-\S+|bg-gradient-to-\S+/g, '').trim();
+      if (user.isVivoOfficial) {
+        const size = el.id === 'peer-avatar' ? 96 : (el.id === 'chat-header-avatar' ? 40 : 48);
+        el.innerHTML = createVivoLogoHTML({ size, circle: true, compact: size <= 48 });
+        return;
+      }
+      if (user.isSaved) {
+        el.classList.add('bg-gradient-to-br', 'from-sky-400', 'to-blue-600');
+        el.innerHTML = `<svg class="w-1/2 h-1/2 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>`;
+        return;
+      }
+      if (user.avatarUrl) {
+        el.innerHTML = `<img src="${user.avatarUrl}" class="w-full h-full object-cover" alt="${user.name}" />`;
+      } else {
+        const grad = (user.grad || 'from-blue-500 to-indigo-600').split(' ');
+        el.classList.add('bg-gradient-to-br', ...grad);
+        el.textContent = getInitials(user.name);
+      }
     }
 
-    function highlightQuery(safeText, q) {
-      if (!q) return safeText;
-      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return safeText.replace(new RegExp('(' + escaped + ')', 'ig'), '<mark>$1</mark>');
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function syncUI() {
-      document.getElementById('hdrTon').textContent = ton;
-      document.getElementById('nftTon').textContent = ton;
-      document.getElementById('hdrDot').style.background = status.c;
-      document.getElementById('profStatus').textContent = status.e + ' ' + status.t;
-      renderAva(document.getElementById('modalAva'), avatar);
-      document.getElementById('adminTab').style.display = isAdmin() ? 'block' : 'none';
-      const nm = (session && session.name) || 'Гость';
-      document.getElementById('hdrName').textContent = nm;
-      document.getElementById('profName').textContent = nm;
-      document.getElementById('nameInp').value = nm;
-      document.getElementById('userInp').value = (session && session.username) || '';
-      document.getElementById('bioInp').value = (session && session.bio) || '';
-      document.getElementById('wornBox').innerHTML = owned.filter(n => n.eq && !n.sale)
-        .map(n => '<button class="vc-pill">@' + escapeHtml(n.h) + ' NFT</button>').join('');
+    function formatDateLabel(ts) {
+      const d = new Date(ts);
+      const today = new Date();
+      if (d.toDateString() === today.toDateString()) return 'Сегодня';
+      const yesterday = new Date(today);
+      yesterday.setDate(today.getDate() - 1);
+      if (d.toDateString() === yesterday.toDateString()) return 'Вчера';
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
     }
 
-    function renderChats() {
-      const rawQ = document.getElementById('searchInp').value.trim();
-      const q = rawQ.replace(/^@/, '').toLowerCase();
-      const box = document.getElementById('chatList');
-      box.innerHTML = '';
+    function getChatId(uid1, uid2) {
+      if (uid1 === 'saved_messages' || uid2 === 'saved_messages') return `saved_${state.currentUser?.uid}`;
+      return [uid1, uid2].sort().join('__');
+    }
 
-      const results = [];
-      chats.forEach(c => {
-        const titleMatch = c.title.toLowerCase().includes(q) || c.sub.toLowerCase().includes(q);
-        const matchedMsgs = q ? c.msgs.filter(m => m.text.toLowerCase().includes(q) || (m.a && m.a.toLowerCase().includes(q))) : [];
-        if (!q || titleMatch || matchedMsgs.length > 0) {
-          const hitMsg = matchedMsgs[matchedMsgs.length - 1];
-          results.push({ chat: c, hitMsg, isMsgHit: !titleMatch && !!hitMsg, count: matchedMsgs.length });
+    // Инициализация Firebase Compat SDK
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
         }
-      });
+        auth = firebase.auth();
+        rtdb = firebase.database();
+        firebaseReady = true;
+        $('storage-status-badge').textContent = '🟢 Облачная синхронизация Firebase активна';
 
-      if (!results.length) {
-        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">Ничего не найдено</div>';
+        // Автоматический вход по onAuthStateChanged
+        auth.onAuthStateChanged(async (user) => {
+          if (user) {
+            try {
+              const snap = await rtdb.ref(`users/${user.uid}`).once('value');
+              let profile = snap.val();
+              if (!profile) {
+                const fallbackName = user.displayName || (user.email ? user.email.split('@')[0] : 'Пользователь');
+                const fallbackUsername = (user.email ? user.email.split('@')[0] : user.uid.slice(0, 8))
+                  .replace(/[^a-z0-9_]/gi, '_').toLowerCase().slice(0, 18);
+                profile = {
+                  uid: user.uid,
+                  name: fallbackName,
+                  username: fallbackUsername,
+                  email: user.email || '',
+                  bio: 'В сети в VivoChat 2026 ✨',
+                  grad: 'from-blue-500 to-indigo-600',
+                  avatarUrl: '',
+                  online: true,
+                  type: 'personal'
+                };
+              }
+              enterApp(profile);
+            } catch (err) {
+              console.warn('Profile load error:', err);
+              showToast(translateFirebaseError(err), 'error');
+            }
+          } else {
+            state.currentUser = null;
+            state.activeChatPeerId = null;
+            detachMessagesListener();
+            $('app-screen').classList.add('hidden');
+            $('auth-screen').classList.remove('hidden');
+          }
+        });
+      } catch (e) {
+        console.error('Firebase init error:', e);
+        $('storage-status-badge').textContent = '⚠️ Ошибка подключения Firebase';
+        showToast(translateFirebaseError(e), 'error');
+      }
+    }
+
+    // Live-подписка на список пользователей из RTDB
+    function subscribeUsersRTDB() {
+      if (!firebaseReady || !rtdb) return;
+      const usersRef = rtdb.ref('users');
+      if (usersUnsub) usersRef.off('value', usersUnsub);
+
+      usersUnsub = usersRef.on('value', (snap) => {
+        const map = new Map();
+        BUILTIN_USERS.forEach((u) => map.set(u.uid, u));
+        const val = snap.val() || {};
+        Object.values(val).forEach((u) => {
+          if (u && u.uid) map.set(u.uid, u);
+        });
+        if (state.currentUser && !map.has(state.currentUser.uid)) {
+          map.set(state.currentUser.uid, state.currentUser);
+        }
+        state.users = Array.from(map.values());
+        renderChatList();
+        renderContacts();
+        if (state.activeTab === 'search') renderSearchResults();
+      }, (err) => {
+        console.warn('Users RTDB error:', err);
+        showToast(translateFirebaseError(err), 'error');
+      });
+    }
+
+    function detachMessagesListener() {
+      if (activeMessagesRef && activeMessagesCb) {
+        activeMessagesRef.off('value', activeMessagesCb);
+      }
+      activeMessagesRef = null;
+      activeMessagesCb = null;
+    }
+
+    // Live-подписка на сообщения активного чата (chats/{chatId}/messages)
+    function subscribeChatMessages(chatId) {
+      detachMessagesListener();
+      if (!firebaseReady || !rtdb) return;
+
+      activeMessagesRef = rtdb.ref(`chats/${chatId}/messages`);
+      activeMessagesCb = activeMessagesRef.on('value', (snap) => {
+        const val = snap.val() || {};
+        const list = Object.entries(val).map(([id, data]) => ({ id, ...data }));
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        state.messages = list;
+        if (list.length) {
+          state.lastMessagesByChat[chatId] = list[list.length - 1];
+        }
+        renderMessages();
+        renderChatList();
+      }, (err) => {
+        console.warn('Messages RTDB error:', err);
+        showToast(translateFirebaseError(err), 'error');
+      });
+    }
+
+    // =========================================================================
+    // АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
+    // =========================================================================
+    $('tab-login').addEventListener('click', () => {
+      $('tab-login').classList.add('accent-bg', 'text-white', 'shadow');
+      $('tab-register').classList.remove('accent-bg', 'text-white', 'shadow');
+      $('login-form').classList.remove('hidden');
+      $('register-form').classList.add('hidden');
+      $('auth-error-login').classList.add('hidden');
+    });
+
+    $('tab-register').addEventListener('click', () => {
+      $('tab-register').classList.add('accent-bg', 'text-white', 'shadow');
+      $('tab-login').classList.remove('accent-bg', 'text-white', 'shadow');
+      $('register-form').classList.remove('hidden');
+      $('login-form').classList.add('hidden');
+      $('auth-error-reg').classList.add('hidden');
+    });
+
+    // Пресеты градиентов при регистрации
+    document.querySelectorAll('.grad-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.regGrad = btn.dataset.grad;
+        state.regAvatarUrl = '';
+        updateRegAvatarPreview();
+        document.querySelectorAll('.grad-btn').forEach((b) => b.classList.remove('ring-2', 'ring-white/80'));
+        btn.classList.add('ring-2', 'ring-white/80');
+      });
+    });
+
+    $('reg-name').addEventListener('input', updateRegAvatarPreview);
+
+    $('reg-avatar-file').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.regAvatarUrl = ev.target.result;
+        updateRegAvatarPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function updateRegAvatarPreview() {
+      const preview = $('reg-avatar-preview');
+      renderAvatar(preview, { name: $('reg-name').value || 'VC', grad: state.regGrad, avatarUrl: state.regAvatarUrl });
+    }
+
+    // РЕГИСТРАЦИЯ: проверка уникальности @username + createUserWithEmailAndPassword + запись в RTDB
+    $('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('auth-error-reg');
+      const submitBtn = $('reg-submit');
+      errEl.classList.add('hidden');
+
+      const name = $('reg-name').value.trim();
+      const rawUsername = $('reg-username').value.trim().replace(/^@/, '').toLowerCase();
+      const email = $('reg-email').value.trim().toLowerCase();
+      const password = $('reg-password').value;
+
+      if (!/^[a-z0-9_]{4,20}$/.test(rawUsername)) {
+        errEl.textContent = 'Никнейм: 4–20 символов (только латиница, цифры и _).';
+        errEl.classList.remove('hidden');
         return;
       }
 
-      results.forEach(({ chat: c, hitMsg, isMsgHit, count }) => {
-        const div = document.createElement('div');
-        div.className = 'vc-chat-item' + (c.id === activeId ? ' active' : '');
-        const ava = document.createElement('div'); ava.className = 'vc-ava'; renderAva(ava, c.ava);
-        const info = document.createElement('div'); info.style.minWidth = '0'; info.style.flex = '1';
-        const last = hitMsg || c.msgs[c.msgs.length - 1];
-        const badge = q && count ? '<span class="vc-hit-tag">' + count + ' сообщ.</span>' : '';
-        const preview = last ? highlightQuery(escapeHtml(last.text), q) : '';
-        info.innerHTML =
-          '<div class="vc-chat-title">' + (c.pinned ? '📌 ' : '') + highlightQuery(escapeHtml(c.title), q) + badge + '</div>' +
-          '<div class="vc-chat-sub">' + (isMsgHit ? '💬 ' : '') + preview + '</div>';
-        div.append(ava, info);
-        div.onclick = () => {
-          activeId = c.id;
-          highlightMsgId = hitMsg ? hitMsg.id : null;
-          renderChats();
-          renderMsgs();
-          document.getElementById('mainBox').classList.add('open');
+      if (!firebaseReady || !auth || !rtdb) {
+        errEl.textContent = 'Firebase ещё не инициализирован.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Создание...';
+
+      try {
+        // Проверка уникальности никнейма в узле usernames/{username}
+        const unameSnap = await rtdb.ref(`usernames/${rawUsername}`).once('value');
+        if (unameSnap.exists()) {
+          errEl.textContent = `Никнейм @${rawUsername} уже занят. Выберите другой.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        const uid = cred.user.uid;
+
+        const newUser = {
+          uid,
+          name,
+          username: rawUsername,
+          email,
+          bio: 'В сети в VivoChat 2026 ✨',
+          grad: state.regGrad,
+          avatarUrl: state.regAvatarUrl,
+          online: true,
+          type: 'personal',
+          createdAt: Date.now()
         };
-        box.appendChild(div);
+
+        await rtdb.ref(`users/${uid}`).set(newUser);
+        await rtdb.ref(`usernames/${rawUsername}`).set(uid);
+
+        showToast(`Добро пожаловать, ${newUser.name}!`, 'success');
+      } catch (err) {
+        console.error('Register error:', err);
+        errEl.textContent = translateFirebaseError(err);
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Создать аккаунт';
+      }
+    });
+
+    // ВХОД: signInWithEmailAndPassword
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('auth-error-login');
+      const submitBtn = $('login-submit');
+      errEl.classList.add('hidden');
+
+      const email = $('login-email').value.trim().toLowerCase();
+      const password = $('login-password').value;
+
+      if (!firebaseReady || !auth) {
+        errEl.textContent = 'Firebase ещё не инициализирован.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Вход...';
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        showToast('Вход выполнен успешно!', 'success');
+      } catch (err) {
+        console.error('Login error:', err);
+        errEl.textContent = translateFirebaseError(err);
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Войти в аккаунт';
+      }
+    });
+
+    function enterApp(user) {
+      state.currentUser = user;
+      $('auth-screen').classList.add('hidden');
+      $('app-screen').classList.remove('hidden');
+      switchTab('chats');
+      renderProfile();
+      subscribeUsersRTDB();
+      renderChatList();
+      renderContacts();
+      renderEmojiPicker();
+    }
+
+    // =========================================================================
+    // НАВИГАЦИЯ ПО ВКЛАДКАМ
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const titles = { chats: 'Чаты', contacts: 'Контакты', search: 'Поиск по @username', profile: 'Профиль и настройки' };
+      $('panel-title').textContent = titles[tab] || 'Чаты';
+
+      ['chats', 'contacts', 'search', 'profile'].forEach((t) => {
+        $(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('accent-bg', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow', active);
+      });
+
+      document.querySelectorAll('.nav-btn-mob').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('accent-soft-bg', active);
+        btn.classList.toggle('accent-text', active);
+      });
+
+      if (tab === 'search') {
+        renderSearchResults();
+        setTimeout(() => $('global-search-input').focus(), 120);
+      }
+    }
+
+    document.querySelectorAll('.nav-btn, .nav-btn-mob').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    $('header-new-chat-btn').addEventListener('click', () => switchTab('search'));
+
+    // Папки чатов
+    document.querySelectorAll('.folder-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeFolder = btn.dataset.folder;
+        document.querySelectorAll('.folder-btn').forEach((b) => {
+          const active = b.dataset.folder === state.activeFolder;
+          b.classList.toggle('accent-bg', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('glass', !active);
+          b.style.color = active ? '#ffffff' : 'var(--text-secondary)';
+        });
+        renderChatList();
+      });
+    });
+
+    $('chat-filter-input').addEventListener('input', renderChatList);
+
+    // =========================================================================
+    // РЕНДЕР СПИСКА ЧАТОВ
+    // =========================================================================
+    function renderChatList() {
+      const container = $('chat-list');
+      if (!state.currentUser) return;
+      const filter = $('chat-filter-input').value.trim().toLowerCase().replace(/^@/, '');
+
+      const peers = state.users.filter((u) => {
+        if (u.uid === state.currentUser.uid) return false;
+        if (state.activeFolder === 'personal' && u.type === 'channels') return false;
+        if (state.activeFolder === 'channels' && u.type !== 'channels') return false;
+        if (filter) {
+          return (u.name || '').toLowerCase().includes(filter) || (u.username || '').toLowerCase().includes(filter);
+        }
+        return true;
+      });
+
+      const enriched = peers.map((u) => {
+        const cid = getChatId(state.currentUser.uid, u.uid);
+        const last = state.lastMessagesByChat[cid] || null;
+        return { user: u, last };
+      }).sort((a, b) => (b.last?.createdAt || 0) - (a.last?.createdAt || 0));
+
+      container.innerHTML = '';
+      if (!enriched.length) {
+        container.innerHTML = `<div class="text-center py-10 text-sm" style="color: var(--text-secondary);">Чаты не найдены</div>`;
+        return;
+      }
+
+      enriched.forEach(({ user, last }) => {
+        const isActive = state.activeChatPeerId === user.uid;
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = `w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all ${isActive ? 'accent-soft-bg' : 'hover:bg-white/5'}`;
+        item.innerHTML = `
+          <div class="relative shrink-0">
+            <div class="avatar-slot w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm overflow-hidden shadow"></div>
+            ${user.online && !user.isSaved ? `<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#121218]"></span>` : ''}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm truncate flex items-center gap-1">
+                ${user.name}
+                ${user.verified ? `<svg class="w-4 h-4 accent-text shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>` : ''}
+              </span>
+              <span class="text-[11px] shrink-0" style="color: var(--text-secondary);">${last ? formatTime(last.createdAt) : ''}</span>
+            </div>
+            <div class="text-xs truncate mt-0.5" style="color: var(--text-secondary);">
+              ${last ? last.text : `@${user.username}`}
+            </div>
+          </div>
+        `;
+        renderAvatar(item.querySelector('.avatar-slot'), user);
+        item.addEventListener('click', () => openChat(user.uid));
+        container.appendChild(item);
       });
     }
 
-    function renderMsgs() {
-      const chat = chats.find(c => c.id === activeId) || chats[0];
-      if (!chat) return;
-      const q = document.getElementById('searchInp').value.trim().replace(/^@/, '').toLowerCase();
-      document.getElementById('chatTitle').textContent = chat.title;
-      document.getElementById('chatSub').textContent = chat.sub + ' • ' + chat.msgs.length + ' сообщ.';
-      renderAva(document.getElementById('chatAva'), chat.ava);
-      const box = document.getElementById('msgsBox');
-      box.innerHTML = chat.msgs.map(m => {
-        const safe = highlightQuery(escapeHtml(m.text), q)
-          .replace(/@([a-zA-Z0-9_]+)/g, '<span class="vc-mention" data-m="$1">@$1</span>');
-        const hl = highlightMsgId && m.id === highlightMsgId ? ' highlight' : '';
-        return '<div class="vc-msg ' + (m.out ? 'out' : 'in') + hl + '" data-mid="' + m.id + '">' +
-          '<div class="vc-meta"><span>' + escapeHtml(m.a || 'Участник') + '</span><span>' + escapeHtml(m.t || '') + '</span></div>' +
-          '<div>' + safe + '</div></div>';
-      }).join('');
+    // =========================================================================
+    // КОНТАКТЫ И ГЛОБАЛЬНЫЙ ПОИСК ПО @USERNAME
+    // =========================================================================
+    function renderContacts() {
+      const container = $('contacts-list');
+      if (!state.currentUser) return;
+      const list = state.users.filter((u) => u.uid !== state.currentUser.uid);
+      container.innerHTML = '';
+      list.forEach((user) => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-3 p-3 rounded-2xl glass hover:brightness-110 transition cursor-pointer';
+        card.innerHTML = `
+          <div class="avatar-slot w-11 h-11 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-sm truncate">${user.name}</div>
+            <div class="text-xs truncate accent-text">@${user.username}</div>
+          </div>
+          <button class="px-3 py-1.5 rounded-full accent-soft-bg accent-text text-xs font-semibold">Написать</button>
+        `;
+        renderAvatar(card.querySelector('.avatar-slot'), user);
+        card.addEventListener('click', () => openChat(user.uid));
+        container.appendChild(card);
+      });
+    }
 
-      if (highlightMsgId) {
-        const target = box.querySelector('[data-mid="' + highlightMsgId + '"]');
-        if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    $('global-search-input').addEventListener('input', (e) => {
+      $('clear-search-btn').classList.toggle('hidden', !e.target.value);
+      renderSearchResults();
+    });
+    $('clear-search-btn').addEventListener('click', () => {
+      $('global-search-input').value = '';
+      $('clear-search-btn').classList.add('hidden');
+      renderSearchResults();
+    });
+
+    function renderSearchResults() {
+      const container = $('search-results');
+      if (!state.currentUser) return;
+      const q = $('global-search-input').value.trim().toLowerCase().replace(/^@/, '');
+      const results = state.users.filter((u) => {
+        if (u.uid === state.currentUser.uid) return false;
+        if (!q) return true;
+        return (u.username || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q);
+      });
+
+      container.innerHTML = '';
+      if (!results.length) {
+        container.innerHTML = `<div class="text-center py-10 text-sm" style="color: var(--text-secondary);">Пользователь @${q} не найден</div>`;
+        return;
       }
-      box.scrollTop = box.scrollHeight;
+
+      results.forEach((user) => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-3 p-3 rounded-2xl glass spring-in';
+        card.innerHTML = `
+          <div class="avatar-slot w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-sm truncate">${user.name}</div>
+            <div class="text-xs accent-text font-medium">@${user.username}</div>
+            <div class="text-[11px]" style="color: var(--text-secondary);">${user.online ? 'в сети' : 'был(а) недавно'}</div>
+          </div>
+          <button class="write-btn px-3.5 py-2 rounded-full accent-bg text-white text-xs font-semibold hover:brightness-110 transition">Написать</button>
+        `;
+        renderAvatar(card.querySelector('.avatar-slot'), user);
+        card.querySelector('.write-btn').addEventListener('click', () => openChat(user.uid));
+        container.appendChild(card);
+      });
     }
 
-    function renderNftLists() {
-      const my = document.getElementById('myNftList');
-      my.innerHTML = owned.map((n, i) => '<div class="vc-row"><div><b>@' + escapeHtml(n.h) + '</b><div class="vc-chat-sub">' + (n.sale ? 'Продажа ' + n.sale + ' TON' : (n.eq ? 'Надет' : 'В коллекции')) + '</div></div><div style="display:flex;gap:4px;">' +
-        (!n.sale ? '<button class="vc-pill" data-eq="' + i + '">' + (n.eq ? '✓' : 'Надеть') + '</button>' : '') +
-        '<button class="vc-pill" data-sale="' + i + '">' + (n.sale ? 'Снять' : 'Продать') + '</button></div></div>').join('');
-      const mk = document.getElementById('marketList');
-      mk.innerHTML = market.map((m, i) => '<div class="vc-row"><b>@' + escapeHtml(m.h) + '</b><button class="vc-pill" data-buy="' + i + '">' + m.p + ' TON</button></div>').join('');
+    // =========================================================================
+    // ОТКРЫТИЕ ЧАТА И ОБМЕН СООБЩЕНИЯМИ
+    // =========================================================================
+    function openChat(peerId) {
+      state.activeChatPeerId = peerId;
+      const peer = state.users.find((u) => u.uid === peerId);
+      if (!peer) return;
+
+      $('empty-chat-state').classList.add('hidden');
+      $('active-chat-container').classList.remove('hidden');
+
+      if (window.innerWidth < 768) {
+        $('left-pane').classList.add('hidden');
+        $('chat-pane').classList.remove('hidden');
+        $('chat-pane').classList.add('flex');
+        $('mobile-tabbar').classList.add('hidden');
+      }
+
+      renderAvatar($('chat-header-avatar'), peer);
+      $('chat-header-name').textContent = peer.name;
+      $('chat-header-status').textContent = peer.isSaved ? 'Личное хранилище' : (peer.online ? 'в сети' : 'был(а) недавно');
+
+      const cid = getChatId(state.currentUser.uid, peerId);
+      subscribeChatMessages(cid);
+      renderChatList();
+      setTimeout(() => $('message-input').focus(), 100);
     }
 
-    function showAuthErr(msg) {
-      const el = document.getElementById('authErr');
-      el.textContent = msg; el.style.display = msg ? 'block' : 'none';
-    }
-
-    document.getElementById('tabLogin').onclick = () => {
-      document.getElementById('tabLogin').classList.add('active'); document.getElementById('tabReg').classList.remove('active');
-      document.getElementById('loginForm').style.display = 'block'; document.getElementById('regForm').style.display = 'none'; showAuthErr('');
-    };
-    document.getElementById('tabReg').onclick = () => {
-      document.getElementById('tabReg').classList.add('active'); document.getElementById('tabLogin').classList.remove('active');
-      document.getElementById('regForm').style.display = 'block'; document.getElementById('loginForm').style.display = 'none'; showAuthErr('');
-    };
-
-    document.getElementById('regForm').onsubmit = (e) => {
-      e.preventDefault();
-      const name = document.getElementById('regName').value.trim();
-      const username = document.getElementById('regUser').value.trim().replace(/^@/, '');
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('regPass').value;
-      if (!name || !/^[a-zA-Z0-9_]{2,24}$/.test(username) || !email.includes('@') || pass.length < 4) return showAuthErr('Заполните все поля (пароль от 4 символов).');
-      if (users.some(u => u.email === email || u.username.toLowerCase() === username.toLowerCase())) return showAuthErr('Такой аккаунт уже есть.');
-      session = { name, username, email, pass, bio: '' };
-      users.push(session);
-      saveAll(true); syncUI();
-      document.getElementById('authBox').classList.remove('open');
-    };
-
-    document.getElementById('loginForm').onsubmit = (e) => {
-      e.preventDefault();
-      const id = document.getElementById('loginId').value.trim().replace(/^@/, '').toLowerCase();
-      const pass = document.getElementById('loginPass').value;
-      const found = users.find(u => (u.email === id || u.username.toLowerCase() === id) && u.pass === pass);
-      if (!found) return showAuthErr('Неверный логин или пароль.');
-      session = found; saveAll(true); syncUI();
-      document.getElementById('authBox').classList.remove('open');
-    };
-
-    document.getElementById('logoutBtn').onclick = () => { session = null; writeLS('vc_s', null); document.getElementById('modalBox').classList.remove('open'); document.getElementById('authBox').classList.add('open'); };
-    document.getElementById('hdrProfBtn').onclick = () => { syncUI(); renderNftLists(); document.getElementById('modalBox').classList.add('open'); };
-    document.getElementById('hdrTonBtn').onclick = () => { syncUI(); renderNftLists(); document.getElementById('modalBox').classList.add('open'); document.querySelector('[data-pane="nft"]').click(); };
-    document.getElementById('closeModalBtn').onclick = () => document.getElementById('modalBox').classList.remove('open');
-    document.getElementById('backBtn').onclick = () => document.getElementById('mainBox').classList.remove('open');
-    document.getElementById('resetAvaBtn').onclick = () => { avatar = '__SVG__'; syncUI(); saveAll(true); };
-    document.getElementById('searchInp').oninput = () => { highlightMsgId = null; renderChats(); renderMsgs(); };
-
-    document.querySelectorAll('.vc-tab[data-pane]').forEach(t => {
-      t.onclick = () => {
-        document.querySelectorAll('.vc-tab[data-pane]').forEach(x => x.classList.remove('active'));
-        document.querySelectorAll('.vc-pane').forEach(p => p.classList.remove('active'));
-        t.classList.add('active');
-        document.getElementById('pane-' + t.dataset.pane).classList.add('active');
-      };
+    $('back-to-chats-btn').addEventListener('click', () => {
+      $('left-pane').classList.remove('hidden');
+      $('chat-pane').classList.add('hidden');
+      $('chat-pane').classList.remove('flex');
+      $('mobile-tabbar').classList.remove('hidden');
     });
 
-    document.querySelectorAll('[data-st]').forEach(b => {
-      b.onclick = () => { const [e, t, c] = b.dataset.st.split('|'); status = { e, t, c }; syncUI(); saveAll(true); };
-    });
-    document.getElementById('saveStatusBtn').onclick = () => { const v = document.getElementById('customStatusInp').value.trim(); if (v) { status.t = v; syncUI(); saveAll(true); } };
-    document.getElementById('saveProfBtn').onclick = () => {
-      if (!session) return;
-      session.name = document.getElementById('nameInp').value.trim() || session.name;
-      session.username = document.getElementById('userInp').value.trim().replace(/^@/, '') || session.username;
-      session.bio = document.getElementById('bioInp').value.trim();
-      syncUI(); saveAll(true);
-    };
+    function renderMessages() {
+      const area = $('messages-area');
+      if (!state.activeChatPeerId || !state.currentUser) return;
+      area.innerHTML = '';
 
-    function sendMessage() {
-      const inp = document.getElementById('msgInp');
-      const text = inp.value.trim();
-      if (!text) return;
-      const chat = chats.find(c => c.id === activeId) || chats[0];
-      if (!chat) return;
-      const time = new Date().toTimeString().slice(0, 5);
-      const author = (session && session.name) || 'Я';
-      highlightMsgId = null;
-      chat.msgs.push({ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), a: author, out: true, t: time, text });
-      inp.value = '';
-      renderMsgs(); renderChats(); saveAll(false);
+      if (!state.messages.length) {
+        area.innerHTML = `<div class="h-full flex items-center justify-center text-xs" style="color: var(--text-secondary);">Напишите первое сообщение...</div>`;
+        return;
+      }
 
-      if (chat.id !== 'mkt') {
-        const targetChatId = chat.id;
-        setTimeout(() => {
-          const target = chats.find(c => c.id === targetChatId);
-          if (!target) return;
-          target.msgs.push({
-            id: 'r_' + Date.now(),
-            a: 'Bot',
-            out: false,
-            t: new Date().toTimeString().slice(0, 5),
-            text: 'Принято: ' + text
+      let lastDate = '';
+      state.messages.forEach((m) => {
+        const dLabel = formatDateLabel(m.createdAt);
+        if (dLabel !== lastDate) {
+          lastDate = dLabel;
+          const badge = document.createElement('div');
+          badge.className = 'flex justify-center my-2';
+          badge.innerHTML = `<span class="px-3 py-1 rounded-full glass text-[11px] font-medium" style="color: var(--text-secondary);">${dLabel}</span>`;
+          area.appendChild(badge);
+        }
+
+        const isOut = m.senderId === state.currentUser.uid;
+        const row = document.createElement('div');
+        row.className = `flex flex-col ${isOut ? 'items-end' : 'items-start'} msg-pop`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `relative max-w-[82%] sm:max-w-[70%] px-3.5 py-2.5 rounded-[20px] ${isOut ? 'bubble-out rounded-br-md' : 'bubble-in rounded-bl-md'} cursor-pointer select-text`;
+        bubble.innerHTML = `
+          <div class="text-sm whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(m.text)}</div>
+          <div class="flex items-center justify-end gap-1 mt-1 text-[10px] ${isOut ? 'text-white/80' : 'opacity-60'}">
+            <span>${formatTime(m.createdAt)}</span>
+            ${isOut ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12l5 5L17 7M8 12l5 5L23 7"/></svg>` : ''}
+          </div>
+        `;
+
+        bubble.addEventListener('click', (e) => openReactionPopover(e, m.id));
+        row.appendChild(bubble);
+
+        const reactions = m.reactions || {};
+        const entries = Object.entries(reactions).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
+        if (entries.length) {
+          const rWrap = document.createElement('div');
+          rWrap.className = 'flex items-center gap-1 mt-1 px-1';
+          entries.forEach(([emoji, arr]) => {
+            const pill = document.createElement('button');
+            pill.className = `px-2 py-0.5 rounded-full text-xs flex items-center gap-1 glass hover:brightness-110 transition`;
+            pill.innerHTML = `<span>${emoji}</span><span class="font-semibold text-[11px]">${arr.length}</span>`;
+            pill.addEventListener('click', () => toggleReaction(m.id, emoji));
+            rWrap.appendChild(pill);
           });
-          if (activeId === targetChatId) renderMsgs();
-          renderChats();
-          saveAll(false);
-        }, 500);
-      }
+          row.appendChild(rWrap);
+        }
+
+        area.appendChild(row);
+      });
+
+      area.scrollTop = area.scrollHeight;
     }
 
-    document.getElementById('sendBtn').onclick = sendMessage;
-    document.getElementById('msgInp').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } };
+    function escapeHtml(str = '') {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
 
-    document.getElementById('createChBtn').onclick = () => {
-      const title = document.getElementById('chNameInp').value.trim(); if (!title) return;
-      const id = 'ch_' + Date.now();
-      chats.unshift({ id, title, ava: '📢', sub: 'Канал', pinned: false, msgs: [{ id: 'm_' + Date.now(), a: 'System', out: false, t: new Date().toTimeString().slice(0, 5), text: 'Канал создан' }] });
-      activeId = id; highlightMsgId = null; document.getElementById('chNameInp').value = ''; renderChats(); renderMsgs(); saveAll(true);
-      document.getElementById('modalBox').classList.remove('open');
-    };
+    $('message-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = $('message-input');
+      const text = input.value.trim();
+      if (!text || !state.activeChatPeerId || !state.currentUser) return;
 
-    document.getElementById('pinBtn').onclick = () => { const c = chats.find(x => x.id === activeId); if (!c) return; c.pinned = !c.pinned; chats.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)); renderChats(); saveAll(true); };
-    document.getElementById('delBtn').onclick = () => { if (chats.length <= 1) return; chats = chats.filter(x => x.id !== activeId); activeId = chats[0].id; highlightMsgId = null; renderChats(); renderMsgs(); saveAll(true); };
+      const cid = getChatId(state.currentUser.uid, state.activeChatPeerId);
+      const payload = {
+        senderId: state.currentUser.uid,
+        text,
+        createdAt: Date.now(),
+        reactions: {}
+      };
 
-    document.getElementById('mintBtn').onclick = () => {
-      const h = document.getElementById('mintInp').value.trim().replace(/^@/, '');
-      if (!/^[a-zA-Z0-9_]{3,20}$/.test(h) || ton < 150) return;
-      ton -= 150; owned.push({ h, eq: true, sale: 0 }); document.getElementById('mintInp').value = '';
-      syncUI(); renderNftLists(); saveAll(true);
-    };
+      input.value = '';
+      input.style.height = 'auto';
+      $('emoji-picker').classList.add('hidden');
 
-    document.getElementById('giveTonBtn').onclick = () => { if (!isAdmin()) return; ton += Math.max(1, Number(document.getElementById('giveTonInp').value || 0)); syncUI(); renderNftLists(); saveAll(true); };
-    document.getElementById('manualSaveBtn').onclick = () => saveAll(true);
-    document.getElementById('resetAllBtn').onclick = () => { localStorage.clear(); location.reload(); };
-
-    document.addEventListener('click', (e) => {
-      if (e.target.dataset.m) { document.getElementById('mintInp').value = e.target.dataset.m; document.getElementById('hdrTonBtn').click(); }
-      if (e.target.dataset.eq !== undefined) { const n = owned[Number(e.target.dataset.eq)]; n.eq = !n.eq; syncUI(); renderNftLists(); saveAll(true); }
-      if (e.target.dataset.sale !== undefined) {
-        const n = owned[Number(e.target.dataset.sale)];
-        if (n.sale) { market = market.filter(x => x.h !== n.h); n.sale = 0; }
-        else { n.sale = 300; n.eq = false; market.unshift({ h: n.h, p: 300 }); }
-        syncUI(); renderNftLists(); saveAll(true);
-      }
-      if (e.target.dataset.buy !== undefined) {
-        const m = market[Number(e.target.dataset.buy)];
-        if (!m || ton < m.p) return;
-        ton -= m.p; market.splice(Number(e.target.dataset.buy), 1); owned.push({ h: m.h, eq: true, sale: 0 });
-        syncUI(); renderNftLists(); saveAll(true);
+      if (firebaseReady && rtdb) {
+        try {
+          await rtdb.ref(`chats/${cid}/messages`).push(payload);
+        } catch (err) {
+          console.warn('Send RTDB err:', err);
+          showToast(translateFirebaseError(err), 'error');
+        }
       }
     });
 
-    const row = document.getElementById('emojiRow');
-    EMOJIS.forEach(em => { const b = document.createElement('button'); b.className = 'vc-pill'; b.textContent = em; b.onclick = () => { avatar = em; syncUI(); saveAll(true); }; row.appendChild(b); });
+    $('message-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        $('message-form').requestSubmit();
+      }
+    });
 
-    renderAva(document.getElementById('hdrLogo'), '__SVG__');
-    renderAva(document.getElementById('authLogo'), '__SVG__');
-    renderChats(); renderMsgs(); syncUI();
-    if (session) document.getElementById('authBox').classList.remove('open');
+    $('message-input').addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 112) + 'px';
+    });
+
+    // Эмодзи пикер
+    function renderEmojiPicker() {
+      const picker = $('emoji-picker');
+      picker.innerHTML = '';
+      EMOJIS.forEach((em) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hover:bg-white/10 rounded-xl p-1 transition';
+        b.textContent = em;
+        b.addEventListener('click', () => {
+          $('message-input').value += em;
+          $('message-input').focus();
+        });
+        picker.appendChild(b);
+      });
+    }
+    $('emoji-toggle-btn').addEventListener('click', () => $('emoji-picker').classList.toggle('hidden'));
+
+    // Реакции
+    function openReactionPopover(e, msgId) {
+      e.stopPropagation();
+      state.reactionTargetMsgId = msgId;
+      const pop = $('reaction-popover');
+      pop.classList.remove('hidden');
+      const x = Math.min(Math.max(e.clientX - 110, 12), window.innerWidth - 260);
+      const y = Math.max(e.clientY - 56, 12);
+      pop.style.left = x + 'px';
+      pop.style.top = y + 'px';
+    }
+
+    document.querySelectorAll('.react-choice').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.reactionTargetMsgId) toggleReaction(state.reactionTargetMsgId, btn.dataset.emoji);
+        $('reaction-popover').classList.add('hidden');
+      });
+    });
+
+    document.addEventListener('click', () => $('reaction-popover').classList.add('hidden'));
+
+    async function toggleReaction(msgId, emoji) {
+      const msg = state.messages.find((m) => m.id === msgId);
+      if (!msg || !state.currentUser || !state.activeChatPeerId) return;
+      const cid = getChatId(state.currentUser.uid, state.activeChatPeerId);
+      const reactions = { ...(msg.reactions || {}) };
+      const arr = Array.isArray(reactions[emoji]) ? [...reactions[emoji]] : [];
+      const idx = arr.indexOf(state.currentUser.uid);
+      if (idx >= 0) arr.splice(idx, 1);
+      else arr.push(state.currentUser.uid);
+      reactions[emoji] = arr;
+
+      if (firebaseReady && rtdb) {
+        try {
+          await rtdb.ref(`chats/${cid}/messages/${msgId}/reactions`).set(reactions);
+        } catch (err) {
+          console.warn('React RTDB err:', err);
+          showToast(translateFirebaseError(err), 'error');
+        }
+      }
+    }
+
+    // =========================================================================
+    // ПРОФИЛЬ, РЕДАКТИРОВАНИЕ, ТЕМЫ И АКЦЕНТЫ
+    // =========================================================================
+    function renderProfile() {
+      const u = state.currentUser;
+      if (!u) return;
+      renderAvatar($('profile-avatar'), u);
+      $('profile-name').textContent = u.name;
+      $('profile-username').textContent = '@' + u.username;
+      $('profile-email').textContent = u.email || '';
+      $('profile-bio').textContent = u.bio || 'Расскажите о себе...';
+    }
+
+    $('copy-username-btn').addEventListener('click', () => {
+      if (!state.currentUser) return;
+      const text = '@' + state.currentUser.username;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`Скопировано: ${text}`, 'success');
+    });
+
+    $('open-edit-profile-btn').addEventListener('click', () => {
+      const u = state.currentUser;
+      state.editGrad = u.grad || 'from-blue-500 to-indigo-600';
+      state.editAvatarUrl = u.avatarUrl || '';
+      $('edit-name').value = u.name;
+      $('edit-username').value = u.username;
+      $('edit-bio').value = u.bio || '';
+      renderAvatar($('edit-avatar-preview'), u);
+      $('edit-profile-modal').classList.remove('hidden');
+    });
+
+    $('close-edit-modal').addEventListener('click', () => $('edit-profile-modal').classList.add('hidden'));
+
+    document.querySelectorAll('.edit-grad-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.editGrad = btn.dataset.grad;
+        state.editAvatarUrl = '';
+        renderAvatar($('edit-avatar-preview'), { name: $('edit-name').value || 'TG', grad: state.editGrad, avatarUrl: '' });
+      });
+    });
+
+    $('edit-avatar-file').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.editAvatarUrl = ev.target.result;
+        renderAvatar($('edit-avatar-preview'), { name: $('edit-name').value, grad: state.editGrad, avatarUrl: state.editAvatarUrl });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('save-profile-btn').addEventListener('click', async () => {
+      const newName = $('edit-name').value.trim();
+      const newUsername = $('edit-username').value.trim().replace(/^@/, '').toLowerCase();
+      const newBio = $('edit-bio').value.trim();
+      if (!newName || !/^[a-z0-9_]{4,20}$/.test(newUsername)) {
+        showToast('Проверьте имя и @username (мин. 4 лат. символа)', 'error');
+        return;
+      }
+
+      const oldUsername = state.currentUser.username;
+      if (newUsername !== oldUsername && firebaseReady && rtdb) {
+        const snap = await rtdb.ref(`usernames/${newUsername}`).once('value');
+        if (snap.exists() && snap.val() !== state.currentUser.uid) {
+          showToast(`Никнейм @${newUsername} уже занят.`, 'error');
+          return;
+        }
+      }
+
+      state.currentUser.name = newName;
+      state.currentUser.username = newUsername;
+      state.currentUser.bio = newBio;
+      state.currentUser.grad = state.editGrad;
+      state.currentUser.avatarUrl = state.editAvatarUrl;
+
+      if (firebaseReady && rtdb) {
+        try {
+          await rtdb.ref(`users/${state.currentUser.uid}`).update({
+            name: newName,
+            username: newUsername,
+            bio: newBio,
+            grad: state.editGrad,
+            avatarUrl: state.editAvatarUrl
+          });
+          if (newUsername !== oldUsername) {
+            if (oldUsername) await rtdb.ref(`usernames/${oldUsername}`).remove();
+            await rtdb.ref(`usernames/${newUsername}`).set(state.currentUser.uid);
+          }
+        } catch (err) {
+          console.warn(err);
+          showToast(translateFirebaseError(err), 'error');
+          return;
+        }
+      }
+
+      renderProfile();
+      $('edit-profile-modal').classList.add('hidden');
+      showToast('Профиль обновлён', 'success');
+    });
+
+    // Профиль собеседника
+    function openPeerProfile() {
+      const peer = state.users.find((u) => u.uid === state.activeChatPeerId);
+      if (!peer) return;
+      renderAvatar($('peer-avatar'), peer);
+      $('peer-name').textContent = peer.name;
+      $('peer-username').textContent = '@' + peer.username;
+      $('peer-status').textContent = peer.online ? 'в сети' : 'был(а) недавно';
+      $('peer-bio').textContent = peer.bio || 'Нет описания';
+      $('peer-profile-modal').classList.remove('hidden');
+    }
+    $('chat-header-clickable').addEventListener('click', openPeerProfile);
+    $('chat-info-btn').addEventListener('click', openPeerProfile);
+    $('close-peer-modal').addEventListener('click', () => $('peer-profile-modal').classList.add('hidden'));
+    $('peer-write-btn').addEventListener('click', () => $('peer-profile-modal').classList.add('hidden'));
+
+    // Переключение темы Dark / Light
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('light')) {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        state.theme = 'dark';
+        $('toggle-theme-btn').textContent = 'Тёмная';
+        $('desktop-theme-icon').textContent = '🌙';
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        state.theme = 'light';
+        $('toggle-theme-btn').textContent = 'Светлая';
+        $('desktop-theme-icon').textContent = '☀️';
+      }
+    }
+    $('toggle-theme-btn').addEventListener('click', toggleTheme);
+    $('desktop-theme-btn').addEventListener('click', toggleTheme);
+
+    // Смена акцентного цвета
+    document.querySelectorAll('.accent-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        document.documentElement.style.setProperty('--accent', dot.dataset.accent);
+        document.documentElement.style.setProperty('--accent-soft', dot.dataset.soft);
+        document.querySelectorAll('.accent-dot').forEach((d) => d.classList.remove('ring-2', 'ring-white/80'));
+        dot.classList.add('ring-2', 'ring-white/80');
+      });
+    });
+
+    // Выход из аккаунта
+    $('logout-btn').addEventListener('click', async () => {
+      try {
+        if (auth) await auth.signOut();
+      } catch (err) {
+        console.warn(err);
+      }
+      state.currentUser = null;
+      state.activeChatPeerId = null;
+      detachMessagesListener();
+      $('app-screen').classList.add('hidden');
+      $('auth-screen').classList.remove('hidden');
+      showToast('Вы вышли из аккаунта');
+    });
+
+    // Запуск
+    $('auth-hero-logo').innerHTML = createVivoLogoHTML({ size: 84, circle: false, compact: false });
+    $('sidebar-brand-logo').innerHTML = createVivoLogoHTML({ size: 44, circle: false, compact: true });
+    $('profile-about-logo').innerHTML = createVivoLogoHTML({ size: 52, circle: true, compact: true });
+    initFirebase();
   </script>
 </body>
 </html>
