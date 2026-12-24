@@ -264,6 +264,25 @@ button:active{transform:scale(.96)}
 .grecv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .gchip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:16px;background:var(--panel);font-size:13px}
 .stars b{font-size:22px}
+.mcard2{display:flex;align-items:center;gap:12px;margin:16px 14px 0;padding:12px 14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.mplay{width:44px;height:44px;flex:none;border-radius:50%;background:var(--acc);color:#1c1b16;font-size:16px;display:grid;place-items:center}
+.mtxt{flex:1;min-width:0}
+.mtxt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtxt small{color:var(--mute);font-size:12px}
+.mcard2 .pill{margin:0}
+.mlist{display:grid;gap:8px;margin-top:12px}
+.mopt{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;text-align:left;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.mopt span{grid-row:span 2;color:var(--acc)}
+.mopt.on{border-color:var(--acc)}
+.mopt small{color:var(--mute);font-size:12px}
+.murl{margin-top:14px}
+.murl input{margin-top:6px}
+.vvid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:0}
+.vcap{position:absolute;left:0;right:0;bottom:90px;text-align:center;padding:0 24px;font-size:22px;font-weight:700;text-shadow:0 2px 12px #000;z-index:2}
+.vsnd{position:absolute;right:14px;bottom:28px;z-index:4;padding:8px 14px;border-radius:18px;background:#0008;color:#fff;font-size:14px}
+.cvid{margin:0 0 4px;background:#0002;border:0;color:#fff;font-size:15px}
+.cvid::placeholder{color:#fff9}
+.gal{display:inline-block;background:var(--acc);color:#1c1b16;padding:10px 16px;border-radius:20px;font-weight:600;cursor:pointer;margin:6px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
 @media (max-width:760px){
@@ -321,10 +340,12 @@ button:active{transform:scale(.96)}
 <div id="viewer" class="viewer hidden"></div>
 <div id="composer" class="composer hidden"></div>
 <div id="gsheet" class="gsheet hidden"></div>
+<div id="msheet" class="gsheet hidden"></div>
 <div id="toast" class="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 const FB_CONFIG={
   apiKey:"AIzaSyBzwBdVGVS8eZ97vcqRFQT9Ouj19-mArIw",
@@ -336,7 +357,9 @@ const FB_CONFIG={
   appId:"1:912583481491:web:43638dcf99179ba2881566"
 };
 let fbRef=null;
-try{firebase.initializeApp(FB_CONFIG);fbRef=firebase.database().ref('vivochat/state')}catch(e){console.warn('Firebase не подключился',e)}
+let fbStore=null,fbOnline=false;
+try{firebase.initializeApp(FB_CONFIG);fbRef=firebase.database().ref('vivochat/state');fbStore=firebase.storage();
+ firebase.database().ref('.info/connected').on('value',x=>{fbOnline=!!x.val()})}catch(e){console.warn('Firebase не подключился',e)}
 </script>
 <script>
 const KEY='vivochat.v2',$=s=>document.querySelector(s);
@@ -376,7 +399,7 @@ function load(){
 let lastSaved='';
 function sj(o){return JSON.stringify(o,(k,v)=>(v&&typeof v==='object'&&!Array.isArray(v))?Object.keys(v).sort().reduce((a,kk)=>(a[kk]=v[kk],a),{}):v)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
- if(fbRef){const shared={...db,session:null,unread:undefined,theme:undefined};lastSaved=sj(shared);fbRef.set(shared).catch(()=>toast('Не сохранилось в базу: проверьте правила Firebase'))}}
+ if(fbRef){const shared={...db,session:null,unread:undefined,theme:undefined};lastSaved=sj(shared);fbRef.set(shared).catch(e=>toast(dbErr(e)))}}
 let db=load();db.unread=db.unread||{};db.stories=db.stories||{};db.seen=db.seen||{};db.requests=db.requests||[];if(db.users.admin&&!(db.users.admin.badges||[]).includes('tester')){db.users.admin.badges=[...(db.users.admin.badges||[]),'tester'];db.users.admin.worn=[...(db.users.admin.worn||[]),'tester'].slice(-3);save()}
 if(db.users.admin&&!(db.users.admin.badges||[]).includes('mod')){db.users.admin.badges=[...(db.users.admin.badges||[]),'mod'];save()}
 if(db.users.admin&&db.users.admin.verified){delete db.users.admin;for(const k of Object.keys(db.chats))if(k.split(':').includes('admin'))delete db.chats[k];for(const k of Object.keys(db.msgs))if(k.split(':').includes('admin'))delete db.msgs[k];delete db.stories.admin;delete db.seen.admin;db.requests=db.requests.filter(r=>r.u!=='admin');save()}
@@ -405,13 +428,13 @@ function contactsHTML(){
 }
 function profileHTML(u){
  const o=db.users[u],mine=u===me;
- return `<div class="cover" style="--c:${colOf(o)}"></div><div class="pf"><div class="pava" style="--c:${colOf(o)}">${ava(o,'xl')}</div><h3>${esc(o.name)}${vb(o)}</h3><p class="handle">@${o.u}${bgs(o)}</p>${o.bio?`<p class="bio">${esc(o.bio)}</p>`:''}${statsHTML(u)}${giftsHTML(u)}${mine?'':`<div class="pbtns"><button class="pill big" data-act="copy" data-u="${o.u}">Скопировать ник</button></div>`}</div>`;
+ return `<div class="cover" style="--c:${colOf(o)}"></div><div class="pf"><div class="pava" style="--c:${colOf(o)}">${ava(o,'xl')}</div><h3>${esc(o.name)}${vb(o)}</h3><p class="handle">@${o.u}${bgs(o)}</p>${o.bio?`<p class="bio">${esc(o.bio)}</p>`:''}${statsHTML(u)}${giftsHTML(u)}${musicHTML(u)}${mine?'':`<div class="pbtns"><button class="pill big" data-act="copy" data-u="${o.u}">Скопировать ник</button></div>`}</div>`;
 }
 function settingsHTML(){
  const o=db.users[me],p=db.prefs||{},th=db.theme||'auto';
  const seg=Object.entries(TL).map(([k,l])=>`<button class="seg${th===k?' on':''}" data-act="theme" data-v="${k}">${l}</button>`).join('');
  return `<div class="cover" style="--c:${colOf(o)}"><button class="cam" data-act="edit" aria-label="Редактировать">${IC.edit}</button></div>
- <div class="pf"><div class="pava">${ava(o,'xl')}</div><h3>${esc(o.name)}${vb(o)}</h3><p class="handle">@${o.u}${bgs(o)}</p><p class="bio">${o.bio?esc(o.bio):'Добавьте пару слов о себе'}</p>${statsHTML(me)}<button class="pill" data-act="edit">Редактировать профиль</button></div>
+ <div class="pf"><div class="pava">${ava(o,'xl')}</div><h3>${esc(o.name)}${vb(o)}</h3><p class="handle">@${o.u}${bgs(o)}</p><p class="bio">${o.bio?esc(o.bio):'Добавьте пару слов о себе'}</p>${statsHTML(me)}${musicHTML(me)}<button class="pill" data-act="edit">Редактировать профиль</button></div>
  <div class="grp"><h4>Аккаунт</h4><div class="card2"><div class="kv">${IC.mail}<span><small>Почта</small>${esc(o.email)}</span></div><div class="kv">${IC.at}<span><small>Ник</small>@${o.u}</span></div></div></div>
  <div class="grp"><h4>Оформление</h4><div class="card2"><div class="segs">${seg}</div></div></div>
  <div class="grp"><h4>Приватность и уведомления</h4><div class="card2"><label class="sw-row">Уведомления<input type="checkbox" class="tg" data-pref="notif" ${p.notif!==false?'checked':''}></label><label class="sw-row">Показывать «в сети»<input type="checkbox" class="tg" data-pref="online" ${p.online!==false?'checked':''}></label></div></div>
@@ -461,19 +484,26 @@ function playStory(){
  clearTimeout(vw.t);
  const o=db.users[vw.u],[c1,c2]=SG[s.g]||SG[0];
  const bars=ls.map((_,j)=>`<i class="bar"><b class="${j<vw.i?'done':j===vw.i?'run':''}"></b></i>`).join('');
- $('#viewer').innerHTML=`<div class="vbg" style="background:linear-gradient(160deg,${c1},${c2})"></div>
- <div class="vtop"><div class="bars">${bars}</div><div class="vh">${ava(o,'vav')}<div><b>${esc(o.name)}${vb(o)}</b><small>${tm(s.ts)}</small></div><button class="vx" data-act="vclose" aria-label="Закрыть">✕</button></div></div>
- <div class="vtext">${esc(s.text)}</div>
- <div class="vnav"><button data-act="vprev" aria-label="Назад"></button><button data-act="vnext" aria-label="Дальше"></button></div>`;
+ const head=`<div class="vtop"><div class="bars">${bars}</div><div class="vh">${ava(o,'vav')}<div><b>${esc(o.name)}</b><small>${tm(s.ts)}</small></div><button class="vx" data-act="vclose" aria-label="Закрыть">✕</button></div></div>`;
+ const nav=`<div class="vnav"><button data-act="vprev" aria-label="Назад"></button><button data-act="vnext" aria-label="Дальше"></button></div>`;
+ if(s.video){
+  $('#viewer').innerHTML=`<div class="vbg" style="background:#000"></div>${head}<video id="svid" class="vvid" src="${esc(s.video)}" autoplay playsinline muted></video>${s.text?`<div class="vcap">${esc(s.text)}</div>`:''}<button class="vsnd" data-act="vsound">Звук выкл</button>${nav}`;
+  const v=$('#svid');
+  v.onloadedmetadata=()=>{const d=Math.min(30,v.duration||10);const b=document.querySelector('.bar b.run');if(b)b.style.animationDuration=d+'s';clearTimeout(vw.t);vw.t=setTimeout(vnext,d*1000)};
+  v.onerror=()=>{clearTimeout(vw.t);vw.t=setTimeout(vnext,4000)};
+  vw.t=setTimeout(vnext,30000);
+  return;
+ }
+ $('#viewer').innerHTML=`<div class="vbg" style="background:linear-gradient(160deg,${c1},${c2})"></div>${head}<div class="vtext">${esc(s.text)}</div>${nav}`;
  vw.t=setTimeout(vnext,5000);
 }
 function vnext(){if(!vw)return;vw.i++;if(vw.i>=liveSt(vw.u).length)return closeViewer();playStory()}
 function vprev(){if(!vw)return;vw.i=Math.max(0,vw.i-1);playStory()}
 function closeViewer(){clearTimeout(vw&&vw.t);vw=null;$('#viewer').classList.add('hidden');$('#viewer').innerHTML='';renderSide()}
-function openComposer(){cText='';cHue=0;$('#composer').classList.remove('hidden');renderComposer()}
+function openComposer(){cText='';cVid='';cHue=0;$('#composer').classList.remove('hidden');renderComposer()}
 function renderComposer(){
  const [c1,c2]=SG[cHue];
- $('#composer').innerHTML=`<div class="cbox" style="background:linear-gradient(160deg,${c1},${c2})"><div class="ctop"><button class="vx" data-act="cclose" aria-label="Закрыть">✕</button><button class="cpub" data-act="cpub">Опубликовать</button></div><textarea id="ctxt" maxlength="140" placeholder="Что нового?">${esc(cText)}</textarea><div class="cpal">${SG.map((g,i)=>`<button class="cdot${i===cHue?' on':''}" style="background:linear-gradient(${g[0]},${g[1]})" data-act="chue" data-h="${i}" aria-label="Цвет ${i+1}"></button>`).join('')}</div></div>`;
+ $('#composer').innerHTML=`<div class="cbox" style="background:linear-gradient(160deg,${c1},${c2})"><div class="ctop"><button class="vx" data-act="cclose" aria-label="Закрыть">✕</button><button class="cpub" data-act="cpub">Опубликовать</button></div><textarea id="ctxt" maxlength="140" placeholder="Что нового?">${esc(cText)}</textarea><label class="pill gal" for="cfile">Видео из галереи</label><input type="file" id="cfile" accept="video/*" class="hidden"><input id="cvid" class="cvid" placeholder="или вставьте ссылку на видео" value="${esc(cVid)}" autocomplete="off"><div class="cpal">${SG.map((g,i)=>`<button class="cdot${i===cHue?' on':''}" style="background:linear-gradient(${g[0]},${g[1]})" data-act="chue" data-h="${i}" aria-label="Цвет ${i+1}"></button>`).join('')}</div></div>`;
 }
 const VSVG="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\" xmlns:c2pa=\"http://c2pa.org/manifest\"><defs><linearGradient id=\"g-verify\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff7a4d\"/><stop offset=\"1\" stop-color=\"#ff3d7f\"/></linearGradient></defs><path d=\"M498.0 256.0 L497.9 258.1 L497.6 260.2 L497.1 262.3 L496.5 264.4 L495.6 266.5 L494.6 268.5 L493.4 270.5 L492.1 272.5 L490.7 274.5 L489.1 276.4 L487.4 278.3 L485.7 280.1 L483.9 282.0 L482.0 283.7 L480.1 285.5 L478.1 287.2 L476.2 288.9 L474.3 290.6 L472.5 292.2 L470.7 293.9 L469.0 295.5 L467.3 297.1 L465.8 298.7 L464.4 300.3 L463.1 301.9 L462.0 303.6 L461.0 305.2 L460.1 306.9 L459.4 308.6 L458.8 310.4 L458.4 312.1 L458.2 314.0 L458.1 315.9 L458.1 317.8 L458.3 319.8 L458.6 321.8 L459.0 323.9 L459.6 326.1 L460.2 328.3 L460.9 330.6 L461.6 332.9 L462.4 335.2 L463.2 337.6 L464.0 340.0 L464.8 342.5 L465.6 345.0 L466.3 347.4 L467.0 349.9 L467.6 352.4 L468.1 354.9 L468.5 357.3 L468.8 359.8 L468.9 362.1 L468.9 364.5 L468.8 366.8 L468.5 369.0 L468.0 371.1 L467.4 373.2 L466.5 375.1 L465.6 377.0 L464.4 378.8 L463.1 380.5 L461.7 382.0 L460.1 383.5 L458.3 384.9 L456.4 386.1 L454.4 387.3 L452.2 388.4 L450.0 389.3 L447.7 390.2 L445.3 391.0 L442.8 391.7 L440.3 392.4 L437.8 393.0 L435.3 393.6 L432.8 394.1 L430.3 394.6 L427.8 395.1 L425.4 395.6 L423.0 396.1 L420.7 396.7 L418.5 397.2 L416.4 397.9 L414.3 398.6 L412.4 399.3 L410.6 400.2 L408.9 401.1 L407.3 402.1 L405.8 403.3 L404.5 404.5 L403.3 405.8 L402.1 407.3 L401.1 408.9 L400.2 410.6 L399.3 412.4 L398.6 414.3 L397.9 416.4 L397.2 418.5 L396.7 420.7 L396.1 423.0 L395.6 425.4 L395.1 427.8 L394.6 430.3 L394.1 432.8 L393.6 435.3 L393.0 437.8 L392.4 440.3 L391.7 442.8 L391.0 445.3 L390.2 447.7 L389.3 450.0 L388.4 452.2 L387.3 454.4 L386.1 456.4 L384.9 458.3 L383.5 460.1 L382.0 461.7 L380.5 463.1 L378.8 464.4 L377.0 465.6 L375.1 466.5 L373.2 467.4 L371.1 468.0 L369.0 468.5 L366.8 468.8 L364.5 468.9 L362.1 468.9 L359.8 468.8 L357.3 468.5 L354.9 468.1 L352.4 467.6 L349.9 467.0 L347.4 466.3 L345.0 465.6 L342.5 464.8 L340.0 464.0 L337.6 463.2 L335.2 462.4 L332.9 461.6 L330.6 460.9 L328.3 460.2 L326.1 459.6 L323.9 459.0 L321.8 458.6 L319.8 458.3 L317.8 458.1 L315.9 458.1 L314.0 458.2 L312.1 458.4 L310.4 458.8 L308.6 459.4 L306.9 460.1 L305.2 461.0 L303.6 462.0 L301.9 463.1 L300.3 464.4 L298.7 465.8 L297.1 467.3 L295.5 469.0 L293.9 470.7 L292.2 472.5 L290.6 474.3 L288.9 476.2 L287.2 478.1 L285.5 480.1 L283.7 482.0 L282.0 483.9 L280.1 485.7 L278.3 487.4 L276.4 489.1 L274.5 490.7 L272.5 492.1 L270.5 493.4 L268.5 494.6 L266.5 495.6 L264.4 496.5 L262.3 497.1 L260.2 497.6 L258.1 497.9 L256.0 498.0 L253.9 497.9 L251.8 497.6 L249.7 497.1 L247.6 496.5 L245.5 495.6 L243.5 494.6 L241.5 493.4 L239.5 492.1 L237.5 490.7 L235.6 489.1 L233.7 487.4 L231.9 485.7 L230.0 483.9 L228.3 482.0 L226.5 480.1 L224.8 478.1 L223.1 476.2 L221.4 474.3 L219.8 472.5 L218.1 470.7 L216.5 469.0 L214.9 467.3 L213.3 465.8 L211.7 464.4 L210.1 463.1 L208.4 462.0 L206.8 461.0 L205.1 460.1 L203.4 459.4 L201.6 458.8 L199.9 458.4 L198.0 458.2 L196.1 458.1 L194.2 458.1 L192.2 458.3 L190.2 458.6 L188.1 459.0 L185.9 459.6 L183.7 460.2 L181.4 460.9 L179.1 461.6 L176.8 462.4 L174.4 463.2 L172.0 464.0 L169.5 464.8 L167.0 465.6 L164.6 466.3 L162.1 467.0 L159.6 467.6 L157.1 468.1 L154.7 468.5 L152.2 468.8 L149.9 468.9 L147.5 468.9 L145.2 468.8 L143.0 468.5 L140.9 468.0 L138.8 467.4 L136.9 466.5 L135.0 465.6 L133.2 464.4 L131.5 463.1 L130.0 461.7 L128.5 460.1 L127.1 458.3 L125.9 456.4 L124.7 454.4 L123.6 452.2 L122.7 450.0 L121.8 447.7 L121.0 445.3 L120.3 442.8 L119.6 440.3 L119.0 437.8 L118.4 435.3 L117.9 432.8 L117.4 430.3 L116.9 427.8 L116.4 425.4 L115.9 423.0 L115.3 420.7 L114.8 418.5 L114.1 416.4 L113.4 414.3 L112.7 412.4 L111.8 410.6 L110.9 408.9 L109.9 407.3 L108.7 405.8 L107.5 404.5 L106.2 403.3 L104.7 402.1 L103.1 401.1 L101.4 400.2 L99.6 399.3 L97.7 398.6 L95.6 397.9 L93.5 397.2 L91.3 396.7 L89.0 396.1 L86.6 395.6 L84.2 395.1 L81.7 394.6 L79.2 394.1 L76.7 393.6 L74.2 393.0 L71.7 392.4 L69.2 391.7 L66.7 391.0 L64.3 390.2 L62.0 389.3 L59.8 388.4 L57.6 387.3 L55.6 386.1 L53.7 384.9 L51.9 383.5 L50.3 382.0 L48.9 380.5 L47.6 378.8 L46.4 377.0 L45.5 375.1 L44.6 373.2 L44.0 371.1 L43.5 369.0 L43.2 366.8 L43.1 364.5 L43.1 362.1 L43.2 359.8 L43.5 357.3 L43.9 354.9 L44.4 352.4 L45.0 349.9 L45.7 347.4 L46.4 345.0 L47.2 342.5 L48.0 340.0 L48.8 337.6 L49.6 335.2 L50.4 332.9 L51.1 330.6 L51.8 328.3 L52.4 326.1 L53.0 323.9 L53.4 321.8 L53.7 319.8 L53.9 317.8 L53.9 315.9 L53.8 314.0 L53.6 312.1 L53.2 310.4 L52.6 308.6 L51.9 306.9 L51.0 305.2 L50.0 303.6 L48.9 301.9 L47.6 300.3 L46.2 298.7 L44.7 297.1 L43.0 295.5 L41.3 293.9 L39.5 292.2 L37.7 290.6 L35.8 288.9 L33.9 287.2 L31.9 285.5 L30.0 283.7 L28.1 282.0 L26.3 280.1 L24.6 278.3 L22.9 276.4 L21.3 274.5 L19.9 272.5 L18.6 270.5 L17.4 268.5 L16.4 266.5 L15.5 264.4 L14.9 262.3 L14.4 260.2 L14.1 258.1 L14.0 256.0 L14.1 253.9 L14.4 251.8 L14.9 249.7 L15.5 247.6 L16.4 245.5 L17.4 243.5 L18.6 241.5 L19.9 239.5 L21.3 237.5 L22.9 235.6 L24.6 233.7 L26.3 231.9 L28.1 230.0 L30.0 228.3 L31.9 226.5 L33.9 224.8 L35.8 223.1 L37.7 221.4 L39.5 219.8 L41.3 218.1 L43.0 216.5 L44.7 214.9 L46.2 213.3 L47.6 211.7 L48.9 210.1 L50.0 208.4 L51.0 206.8 L51.9 205.1 L52.6 203.4 L53.2 201.6 L53.6 199.9 L53.8 198.0 L53.9 196.1 L53.9 194.2 L53.7 192.2 L53.4 190.2 L53.0 188.1 L52.4 185.9 L51.8 183.7 L51.1 181.4 L50.4 179.1 L49.6 176.8 L48.8 174.4 L48.0 172.0 L47.2 169.5 L46.4 167.0 L45.7 164.6 L45.0 162.1 L44.4 159.6 L43.9 157.1 L43.5 154.7 L43.2 152.2 L43.1 149.9 L43.1 147.5 L43.2 145.2 L43.5 143.0 L44.0 140.9 L44.6 138.8 L45.5 136.9 L46.4 135.0 L47.6 133.2 L48.9 131.5 L50.3 130.0 L51.9 128.5 L53.7 127.1 L55.6 125.9 L57.6 124.7 L59.8 123.6 L62.0 122.7 L64.3 121.8 L66.7 121.0 L69.2 120.3 L71.7 119.6 L74.2 119.0 L76.7 118.4 L79.2 117.9 L81.7 117.4 L84.2 116.9 L86.6 116.4 L89.0 115.9 L91.3 115.3 L93.5 114.8 L95.6 114.1 L97.7 113.4 L99.6 112.7 L101.4 111.8 L103.1 110.9 L104.7 109.9 L106.2 108.7 L107.5 107.5 L108.7 106.2 L109.9 104.7 L110.9 103.1 L111.8 101.4 L112.7 99.6 L113.4 97.7 L114.1 95.6 L114.8 93.5 L115.3 91.3 L115.9 89.0 L116.4 86.6 L116.9 84.2 L117.4 81.7 L117.9 79.2 L118.4 76.7 L119.0 74.2 L119.6 71.7 L120.3 69.2 L121.0 66.7 L121.8 64.3 L122.7 62.0 L123.6 59.8 L124.7 57.6 L125.9 55.6 L127.1 53.7 L128.5 51.9 L130.0 50.3 L131.5 48.9 L133.2 47.6 L135.0 46.4 L136.9 45.5 L138.8 44.6 L140.9 44.0 L143.0 43.5 L145.2 43.2 L147.5 43.1 L149.9 43.1 L152.2 43.2 L154.7 43.5 L157.1 43.9 L159.6 44.4 L162.1 45.0 L164.6 45.7 L167.0 46.4 L169.5 47.2 L172.0 48.0 L174.4 48.8 L176.8 49.6 L179.1 50.4 L181.4 51.1 L183.7 51.8 L185.9 52.4 L188.1 53.0 L190.2 53.4 L192.2 53.7 L194.2 53.9 L196.1 53.9 L198.0 53.8 L199.9 53.6 L201.6 53.2 L203.4 52.6 L205.1 51.9 L206.8 51.0 L208.4 50.0 L210.1 48.9 L211.7 47.6 L213.3 46.2 L214.9 44.7 L216.5 43.0 L218.1 41.3 L219.8 39.5 L221.4 37.7 L223.1 35.8 L224.8 33.9 L226.5 31.9 L228.3 30.0 L230.0 28.1 L231.9 26.3 L233.7 24.6 L235.6 22.9 L237.5 21.3 L239.5 19.9 L241.5 18.6 L243.5 17.4 L245.5 16.4 L247.6 15.5 L249.7 14.9 L251.8 14.4 L253.9 14.1 L256.0 14.0 L258.1 14.1 L260.2 14.4 L262.3 14.9 L264.4 15.5 L266.5 16.4 L268.5 17.4 L270.5 18.6 L272.5 19.9 L274.5 21.3 L276.4 22.9 L278.3 24.6 L280.1 26.3 L282.0 28.1 L283.7 30.0 L285.5 31.9 L287.2 33.9 L288.9 35.8 L290.6 37.7 L292.2 39.5 L293.9 41.3 L295.5 43.0 L297.1 44.7 L298.7 46.2 L300.3 47.6 L301.9 48.9 L303.6 50.0 L305.2 51.0 L306.9 51.9 L308.6 52.6 L310.4 53.2 L312.1 53.6 L314.0 53.8 L315.9 53.9 L317.8 53.9 L319.8 53.7 L321.8 53.4 L323.9 53.0 L326.1 52.4 L328.3 51.8 L330.6 51.1 L332.9 50.4 L335.2 49.6 L337.6 48.8 L340.0 48.0 L342.5 47.2 L345.0 46.4 L347.4 45.7 L349.9 45.0 L352.4 44.4 L354.9 43.9 L357.3 43.5 L359.8 43.2 L362.1 43.1 L364.5 43.1 L366.8 43.2 L369.0 43.5 L371.1 44.0 L373.2 44.6 L375.1 45.5 L377.0 46.4 L378.8 47.6 L380.5 48.9 L382.0 50.3 L383.5 51.9 L384.9 53.7 L386.1 55.6 L387.3 57.6 L388.4 59.8 L389.3 62.0 L390.2 64.3 L391.0 66.7 L391.7 69.2 L392.4 71.7 L393.0 74.2 L393.6 76.7 L394.1 79.2 L394.6 81.7 L395.1 84.2 L395.6 86.6 L396.1 89.0 L396.7 91.3 L397.2 93.5 L397.9 95.6 L398.6 97.7 L399.3 99.6 L400.2 101.4 L401.1 103.1 L402.1 104.7 L403.3 106.2 L404.5 107.5 L405.8 108.7 L407.3 109.9 L408.9 110.9 L410.6 111.8 L412.4 112.7 L414.3 113.4 L416.4 114.1 L418.5 114.8 L420.7 115.3 L423.0 115.9 L425.4 116.4 L427.8 116.9 L430.3 117.4 L432.8 117.9 L435.3 118.4 L437.8 119.0 L440.3 119.6 L442.8 120.3 L445.3 121.0 L447.7 121.8 L450.0 122.7 L452.2 123.6 L454.4 124.7 L456.4 125.9 L458.3 127.1 L460.1 128.5 L461.7 130.0 L463.1 131.5 L464.4 133.2 L465.6 135.0 L466.5 136.9 L467.4 138.8 L468.0 140.9 L468.5 143.0 L468.8 145.2 L468.9 147.5 L468.9 149.9 L468.8 152.2 L468.5 154.7 L468.1 157.1 L467.6 159.6 L467.0 162.1 L466.3 164.6 L465.6 167.0 L464.8 169.5 L464.0 172.0 L463.2 174.4 L462.4 176.8 L461.6 179.1 L460.9 181.4 L460.2 183.7 L459.6 185.9 L459.0 188.1 L458.6 190.2 L458.3 192.2 L458.1 194.2 L458.1 196.1 L458.2 198.0 L458.4 199.9 L458.8 201.6 L459.4 203.4 L460.1 205.1 L461.0 206.8 L462.0 208.4 L463.1 210.1 L464.4 211.7 L465.8 213.3 L467.3 214.9 L469.0 216.5 L470.7 218.1 L472.5 219.8 L474.3 221.4 L476.2 223.1 L478.1 224.8 L480.1 226.5 L482.0 228.3 L483.9 230.0 L485.7 231.9 L487.4 233.7 L489.1 235.6 L490.7 237.5 L492.1 239.5 L493.4 241.5 L494.6 243.5 L495.6 245.5 L496.5 247.6 L497.1 249.7 L497.6 251.8 L497.9 253.9 Z\" fill=\"url(#g-verify)\"/><polyline points=\"168,262 230,324 350,196\" fill=\"none\" stroke=\"#fff3e6\" stroke-width=\"42\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
 function vb(o){return o.verified?`<span class="vb">${VSVG}</span>`:'';}
@@ -537,6 +567,65 @@ function sendGift(k){
  $('#gsheet').classList.add('hidden');paintMsgs();renderSide();toast(`Подарок отправлен: ${g.name}`);
  if(Object.hasOwn(BOT,o))setTimeout(()=>{(db.msgs[c]=db.msgs[c]||[]).push({f:o,t:'Спасибо за подарок!',ts:Date.now()});save();if(cur===c)paintMsgs();renderSide()},1000);
 }
+
+const TRACKS={
+ morning:{name:'Утренний свет',bpm:96,wave:'triangle',notes:[[659.25,1],[587.33,1],[523.25,1],[587.33,1],[659.25,1],[659.25,1],[659.25,2]],bass:[130.81,164.81,146.83,98]},
+ night:{name:'Ночной город',bpm:88,wave:'sine',notes:[[440,2],[523.25,1],[587.33,1],[659.25,2],[587.33,1],[523.25,1]],bass:[110,87.31,98,110]},
+ step:{name:'Лёгкий шаг',bpm:120,wave:'triangle',notes:[[392,1],[440,1],[493.88,1],[523.25,1],[493.88,1],[440,1],[392,1],[329.63,1]],bass:[98,123.47,130.81,110]}
+};
+let mp=null,cVid='';
+function tone(ctx,f,at,dur,type,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+0.02);g.gain.linearRampToValueAtTime(0,at+dur);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+dur+0.05)}
+function schedule(ctx,t,start){const beat=60/t.bpm;let x=start;for(const [f,b] of t.notes){tone(ctx,f,x,b*beat*0.9,t.wave,0.12);x+=b*beat}x=start;for(const f of t.bass){tone(ctx,f,x,beat*2*0.9,'sine',0.14);x+=beat*2}}
+function stopMusic(){if(!mp)return;const m=mp;mp=null;if(m.iv)clearInterval(m.iv);if(m.ctx)m.ctx.close().catch(()=>{});if(m.audio){m.audio.pause();m.audio.src=''}}
+function playTrack(key){
+ stopMusic();const t=TRACKS[key];if(!t)return;
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const len=8*60/t.bpm;let next=ctx.currentTime+0.1;
+ const fill=()=>{while(next<ctx.currentTime+len*2){schedule(ctx,t,next);next+=len}};
+ fill();const iv=setInterval(fill,300);
+ mp={id:key,ctx,iv};
+}
+function playUrl(url){stopMusic();const a=new Audio(url);a.loop=true;a.play().catch(()=>toast('Не удалось открыть музыку по ссылке'));mp={id:url,audio:a}}
+function playMusicOf(u){const m=db.users[u].music;if(!m)return;if(m.url)playUrl(m.url);else playTrack(m.key)}
+function musicName(m){return m?(m.name||(m.url?'Своя музыка по ссылке':TRACKS[m.key].name)):'Музыка не выбрана'}
+function musicHTML(u){
+ const m=db.users[u].music;
+ if(!m&&u!==me)return '';
+ const on=!!(mp&&m&&mp.id===(m.url||m.key));
+ return `<div class="mcard2"><button class="mplay" data-act="mplay" data-u="${u}" aria-label="Играть">${on?'❚❚':'▶'}</button><div class="mtxt"><b>${esc(musicName(m))}</b><small>Музыка профиля</small></div>${u===me?'<button class="pill" data-act="mpick">Сменить</button>':''}</div>`;
+}
+function renderMusicPick(){
+ const c_=db.users[me].music;
+ $('#msheet').innerHTML=`<div class="gbox"><div class="gh"><h3>Музыка профиля</h3><button class="ib" data-act="mclose" aria-label="Закрыть">✕</button></div><div class="mlist">${Object.keys(TRACKS).map(k=>`<button class="mopt${c_&&c_.key===k?' on':''}" data-act="mset" data-k="${k}"><span>▶</span><b>${TRACKS[k].name}</b><small>встроенная, играет у всех</small></button>`).join('')}</div><div class="murl"><label class="pill gal" for="mfile">Загрузить аудио с телефона</label><input type="file" id="mfile" accept="audio/*" class="hidden"><label>Или ссылка на mp3 или ogg<input id="murl" placeholder="https://..." autocomplete="off"></label><div class="bgbtns"><button class="pill" data-act="mseturl">Сохранить ссылку</button>${c_?'<button class="pill ghost" data-act="mclear">Убрать музыку</button>':''}</div></div></div>`;
+}
+function openMusicPick(){$('#msheet').classList.remove('hidden');renderMusicPick()}
+
+function dbErr(e){const m=String((e&&(e.message||e.code))||'').toLowerCase();return m.includes('permission')?'База закрыла доступ: откройте правила для vivochat/state в Firebase':'Нет связи с базой: проверьте databaseURL и правила Firebase'}
+async function uploadMusic(file){
+ if(!fbStore)return toast('Нужна подключённая база Firebase');
+ if(file.size>25*1024*1024)return toast('Музыка больше 25 МБ, возьмите файл поменьше');
+ toast('Загружаю музыку…');
+ try{
+  const ref=fbStore.ref(`music/${me}/${Date.now()}_${file.name.replace(/[^\w.-]/g,'_')}`);
+  await ref.put(file,{contentType:file.type||'audio/mpeg'});
+  const url=await ref.getDownloadURL();
+  db.users[me].music={url,name:file.name.replace(/\.[^.]+$/,'')};
+  save();$('#msheet').classList.add('hidden');playUrl(url);renderSide();toast('Музыка загружена');
+ }catch(e){toast('Не загрузилось: '+(e.code||e.message||'ошибка'))}
+}
+async function uploadStory(file){
+ if(!fbStore)return toast('Нужна подключённая база Firebase');
+ if(file.size>60*1024*1024)return toast('Видео больше 60 МБ, возьмите ролик покороче');
+ toast('Загружаю видео…');
+ try{
+  const ext=((file.name.split('.').pop()||'mp4').replace(/[^\w]/g,''))||'mp4';
+  const ref=fbStore.ref(`stories/${me}/${Date.now()}.${ext}`);
+  await ref.put(file,{contentType:file.type||'video/mp4'});
+  const url=await ref.getDownloadURL();
+  cVid=url;const inp=$('#cvid');if(inp)inp.value=url;
+  toast('Видео загружено, нажмите «Опубликовать»');
+ }catch(e){toast('Не загрузилось: '+(e.code||e.message||'ошибка'))}
+}
 function renderChat(){
  const el=$('#chat');
  if(!cur){el.innerHTML='<div class="hero"><span class="logo big">v</span><h2>vivoChat</h2><p>Выберите чат или найдите собеседника по @нику.</p></div>';return}
@@ -566,6 +655,7 @@ function profile(u){
  if(u===me){$('#app').classList.remove('open');return setView('settings')}
  $('#dbody').innerHTML=profileHTML(u)+`<button class="pill big" data-act="giftto" data-u="${u}">Подарить</button><button class="btn" data-act="write" data-u="${u}">Написать</button>`;
  $('#drawer').classList.remove('hidden');
+ stopMusic();if(db.users[u].music)playMusicOf(u);
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
 function applyTheme(){document.documentElement.dataset.theme=db.theme&&db.theme!=='auto'?db.theme:''}
@@ -621,6 +711,11 @@ document.addEventListener('change',e=>{
   r.readAsDataURL(el.files[0]);
  }
 });
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='mfile'&&el.files[0])uploadMusic(el.files[0]);
+ if(el.id==='cfile'&&el.files[0])uploadStory(el.files[0]);
+});
 document.addEventListener('submit',e=>{
  e.preventDefault();
  const id=e.target.id;
@@ -653,12 +748,19 @@ document.addEventListener('click',e=>{
  else if(k==='vprev')vprev()
  else if(k==='vnext')vnext()
  else if(k==='cclose')$('#composer').classList.add('hidden')
- else if(k==='chue'){cText=$('#ctxt').value;cHue=+a.dataset.h;renderComposer()}
- else if(k==='cpub'){const t=$('#ctxt').value.trim();if(!t)return toast('Напишите текст истории');(db.stories[me]=db.stories[me]||[]).push({ts:Date.now(),text:t,g:cHue});save();$('#composer').classList.add('hidden');toast('История опубликована');renderSide()}
+ else if(k==='chue'){cText=$('#ctxt').value;cVid=$('#cvid').value;cHue=+a.dataset.h;renderComposer()}
+ else if(k==='cpub'){const t=$('#ctxt').value.trim(),v=$('#cvid').value.trim();if(!t&&!v)return toast('Напишите текст или добавьте видео');if(v&&!/^https:\/\/\S+$/.test(v))return toast('Нужна ссылка https://');const st={ts:Date.now(),text:t,g:cHue};if(v)st.video=v;(db.stories[me]=db.stories[me]||[]).push(st);save();$('#composer').classList.add('hidden');toast('История опубликована');renderSide()}
  else if(k==='ggrant'){gGrant()}
  else if(k==='grevoke'){gRevoke()}
  else if(k==='uprof')profile(a.dataset.u)
  else if(k==='copy'){navigator.clipboard?.writeText('@'+a.dataset.u);toast('Ник скопирован')}
+ else if(k==='mplay'){const u=a.dataset.u,m=db.users[u].music;if(!m)return toast('Музыка не выбрана');const id=m.url||m.key;if(mp&&mp.id===id)stopMusic();else playMusicOf(u);a.textContent=mp&&mp.id===id?'❚❚':'▶'}
+ else if(k==='mpick')openMusicPick()
+ else if(k==='mclose')$('#msheet').classList.add('hidden')
+ else if(k==='mset'){db.users[me].music={key:a.dataset.k};save();$('#msheet').classList.add('hidden');playTrack(a.dataset.k);renderSide();toast('Музыка профиля выбрана')}
+ else if(k==='mseturl'){const v=($('#murl').value||'').trim();if(!/^https:\/\/\S+$/.test(v))return toast('Нужна ссылка https://');db.users[me].music={url:v};save();$('#msheet').classList.add('hidden');playUrl(v);renderSide();toast('Музыка сохранена')}
+ else if(k==='mclear'){delete db.users[me].music;save();stopMusic();$('#msheet').classList.add('hidden');renderSide();toast('Музыка убрана')}
+ else if(k==='vsound'){const v=$('#svid');if(v){v.muted=!v.muted;a.textContent=v.muted?'Звук выкл':'Звук вкл'}}
  else if(k==='gifts')openGifts()
  else if(k==='gclose')$('#gsheet').classList.add('hidden')
  else if(k==='gsend')sendGift(a.dataset.g)
@@ -669,8 +771,8 @@ document.addEventListener('click',e=>{
 document.querySelectorAll('.nb').forEach(b=>b.insertAdjacentHTML('afterbegin',IC[b.dataset.view]));
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#q').oninput=renderSide;
-$('#dclose').onclick=()=>$('#drawer').classList.add('hidden');
-$('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.add('hidden')};
+$('#dclose').onclick=()=>{$('#drawer').classList.add('hidden');stopMusic()};
+$('#drawer').onclick=e=>{if(e.target.id==='drawer'){$('#drawer').classList.add('hidden');stopMusic()}};
 applyTheme();show();
 function incoming(prev){
  let fresh=null;
@@ -689,6 +791,7 @@ function incoming(prev){
  const tot=Object.values(db.unread).reduce((n,x)=>n+x,0);
  document.title=tot?`(${tot}) vivoChat`:'vivoChat';
 }
+setTimeout(()=>{if(fbRef&&!fbOnline)toast('Нет связи с Firebase: проверьте databaseURL в настройках')},9000);
 if(fbRef){let ready=false;fbRef.on('value',snap=>{
  const v=snap.val();
  if(!v||!v.users){if(db.users&&!ready)fbRef.set({...db,session:null,unread:undefined,theme:undefined});ready=true;return}
@@ -704,7 +807,7 @@ if(fbRef){let ready=false;fbRef.on('value',snap=>{
  if(me&&!db.users[me]){me=null;show();return}
  if(!editing)renderSide();
  if(cur)paintMsgs();
-},()=>toast('Нет связи с базой: проверьте правила Firebase'));}
+},e=>toast(dbErr(e)));}
 </script>
 </body>
 </html>
