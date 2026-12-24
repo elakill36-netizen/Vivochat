@@ -376,7 +376,7 @@ function load(){
 let lastSaved='';
 function sj(o){return JSON.stringify(o,(k,v)=>(v&&typeof v==='object'&&!Array.isArray(v))?Object.keys(v).sort().reduce((a,kk)=>(a[kk]=v[kk],a),{}):v)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
- if(fbRef){const shared={...db,session:null};lastSaved=sj(shared);fbRef.set(shared).catch(()=>{})}}
+ if(fbRef){const shared={...db,session:null,unread:undefined,theme:undefined};lastSaved=sj(shared);fbRef.set(shared).catch(()=>toast('Не сохранилось в базу: проверьте правила Firebase'))}}
 let db=load();db.unread=db.unread||{};db.stories=db.stories||{};db.seen=db.seen||{};db.requests=db.requests||[];if(db.users.admin&&!(db.users.admin.badges||[]).includes('tester')){db.users.admin.badges=[...(db.users.admin.badges||[]),'tester'];db.users.admin.worn=[...(db.users.admin.worn||[]),'tester'].slice(-3);save()}
 if(db.users.admin&&!(db.users.admin.badges||[]).includes('mod')){db.users.admin.badges=[...(db.users.admin.badges||[]),'mod'];save()}
 if(db.users.admin&&db.users.admin.verified){delete db.users.admin;for(const k of Object.keys(db.chats))if(k.split(':').includes('admin'))delete db.chats[k];for(const k of Object.keys(db.msgs))if(k.split(':').includes('admin'))delete db.msgs[k];delete db.stories.admin;delete db.seen.admin;db.requests=db.requests.filter(r=>r.u!=='admin');save()}
@@ -394,7 +394,7 @@ function chatsHTML(){
  if(n){
   const found=Object.values(db.users).filter(u=>u.u!==me&&u.u.startsWith(n)&&!db.chats[cid(me,u.u)]);
   h+=found.map(u=>row(u,u.name,'@'+u.u+' · написать',0,{})).join('');
-  if(!chats.length&&!found.length)h+=`<div class="empty-s">Никто не найден по нику @${esc(n)}</div>`;
+  if(!chats.length&&!found.length)h+=n===me?'<div class="empty-s">Это ваш ник. Себя в поиске не показываем.</div>':`<div class="empty-s">Никто не найден по нику @${esc(n)}</div>`;
  }
  return h||'<div class="empty-s">Чатов пока нет. Найдите собеседника в «Контактах» или по @нику.</div>';
 }
@@ -631,6 +631,7 @@ document.addEventListener('submit',e=>{
  
 });
 document.addEventListener('click',e=>{
+ if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
  const t=e.target;
  const v=t.closest('[data-view]');if(v)return setView(v.dataset.view);
  const r=t.closest('#list .row');if(r)return r.dataset.c?openChat(r.dataset.c):startChat(r.dataset.u);
@@ -671,18 +672,39 @@ $('#q').oninput=renderSide;
 $('#dclose').onclick=()=>$('#drawer').classList.add('hidden');
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.add('hidden')};
 applyTheme();show();
-if(fbRef){fbRef.on('value',snap=>{
+function incoming(prev){
+ let fresh=null;
+ for(const c of Object.keys(db.msgs||{})){
+  const mem=c.split(':');if(!mem.includes(me)||mem[0]===mem[1])continue;
+  const from=(db.msgs[c]||[]).slice(prev[c]||0).filter(m=>m.f!==me);
+  if(!from.length)continue;
+  if(c!==cur){db.unread[c]=(db.unread[c]||0)+from.length;fresh=from[from.length-1]}
+ }
+ if(fresh){
+  const nm=db.users[fresh.f]?.name||'Новое сообщение';
+  const body=fresh.gift?'Подарок':(fresh.t||'');
+  toast(`${nm}: ${body}`.slice(0,90));
+  if('Notification' in window&&Notification.permission==='granted'){try{new Notification(nm,{body})}catch(e){}}
+ }
+ const tot=Object.values(db.unread).reduce((n,x)=>n+x,0);
+ document.title=tot?`(${tot}) vivoChat`:'vivoChat';
+}
+if(fbRef){let ready=false;fbRef.on('value',snap=>{
  const v=snap.val();
- if(!v||!v.users){if(db.users)fbRef.set({...db,session:null});return}
- const j=sj({...v,session:null});
- if(j===lastSaved)return;
- const sess=db.session;db=v;db.session=sess;lastSaved=j;
- db.unread=db.unread||{};db.stories=db.stories||{};db.seen=db.seen||{};db.requests=db.requests||[];
+ if(!v||!v.users){if(db.users&&!ready)fbRef.set({...db,session:null,unread:undefined,theme:undefined});ready=true;return}
+ const j=sj(v);
+ if(j===lastSaved){ready=true;return}
+ const prev={};for(const c of Object.keys(db.msgs||{}))prev[c]=(db.msgs[c]||[]).length;
+ const sess=db.session,un=db.unread||{},th=db.theme;
+ db=v;db.session=sess;db.unread=un;db.theme=th;lastSaved=j;
+ db.stories=db.stories||{};db.seen=db.seen||{};db.requests=db.requests||[];db.msgs=db.msgs||{};db.chats=db.chats||{};
+ if(ready)incoming(prev);
+ ready=true;
  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
  if(me&&!db.users[me]){me=null;show();return}
  if(!editing)renderSide();
  if(cur)paintMsgs();
-});}
+},()=>toast('Нет связи с базой: проверьте правила Firebase'));}
 </script>
 </body>
 </html>
