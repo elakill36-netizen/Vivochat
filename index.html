@@ -484,6 +484,41 @@ body{letter-spacing:-.005em}
 .story .shead button{min-width:44px;min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .stitem .ring::before,.stitem .ring::after{display:none}
+
+.gmini{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:18px;background:var(--surf2);border:1px solid var(--line);color:var(--ink);text-align:left;margin:6px 0}
+.gmini-row{margin:8px 0}
+.gsvg{width:56px;height:56px;border-radius:14px;background:var(--bg);display:grid;place-items:center;flex:none;overflow:hidden}
+.gsvg svg{width:100%;height:100%;display:block}
+.gtxt{display:flex;flex-direction:column;min-width:0;flex:1}
+.gtxt b{font-weight:600}
+.gtxt small{color:var(--mut);font-size:12.5px}
+.m.o .gmini{background:#f6f7fb}
+.gmini .ghost{min-height:40px}
+.gcard{border-radius:22px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px}
+.ghero{padding:18px 16px 16px;text-align:center;color:#fff;background:var(--bgc)}
+.gbig{width:170px;height:170px;margin:0 auto}
+.gbig svg{width:100%;height:100%;display:block}
+.ghero h3{margin:6px 0 0;font-size:20px;font-weight:700}
+.gnum{color:#ffd7b0}
+.ghero p{margin:2px 0 0;color:rgba(255,255,255,.75);font-size:14px}
+.gtab{width:100%;border-collapse:collapse}
+.gtab td{padding:11px 12px;border-top:1px solid var(--line);font-size:14px}
+.gtab tr:first-child td{border-top:0}
+.gk{color:var(--mut);width:38%}
+.gv{font-weight:500}
+.gpct{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-size:12px;font-weight:600}
+.msgs .gmini{max-width:260px}
+
+.orbit{position:absolute;inset:0;pointer-events:none}
+.orb{position:absolute;width:46px;height:46px;border-radius:16px;padding:3px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2);pointer-events:auto;box-shadow:0 10px 22px -10px rgba(0,0,0,.4);animation:orbfloat 4s ease-in-out infinite}
+.orb:nth-child(2){animation-delay:-1.3s}
+.orb:nth-child(3){animation-delay:-2.6s}
+.orb svg{width:100%;height:100%;display:block}
+@keyframes orbfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.aliases{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 0}
+.alias{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--surf);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.nftdot{display:inline-block;width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#B98CFF,#7C5CE0);transform:rotate(45deg);margin-left:4px;vertical-align:-1px;box-shadow:0 0 0 2px var(--surf)}
+.pav{position:relative}
 </style>
 </head>
 <body>
@@ -553,7 +588,7 @@ body{letter-spacing:-.005em}
   <section id="chat" class="chat">
     <header id="chead" class="chead"></header>
     <div id="msgs" class="msgs"></div>
-    <form id="composer" class="comp"><button type="button" class="ib" id="stkBtn" aria-label="Стикеры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></button>
+    <form id="composer" class="comp"><button type="button" class="ib" id="giftBtn" aria-label="Отправить подарок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg></button><button type="button" class="ib" id="stkBtn" aria-label="Стикеры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></button>
       <textarea id="text" rows="1" placeholder="Сообщение" aria-label="Текст сообщения"></textarea>
       <button class="send" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
     </form>
@@ -722,6 +757,8 @@ function subscribe(){
   S.db.collection('packs').onSnapshot(s=>{S.packs=(s?.docs||[]).map(d=>d.data());renderAll()});
   S.db.collection('stickers').onSnapshot(s=>{S.stk=(s?.docs||[]).map(d=>d.data());renderAll()});
   S.db.collection('stories').onSnapshot(s=>{S.stories=(s?.docs||[]).map(d=>d.data());renderAll()});
+  S.db.collection('gifts').onSnapshot(s=>{S.gifts=(s?.docs||[]).map(d=>d.data());renderAll()});
+  S.db.collection('handles').onSnapshot(s=>{S.handles=(s?.docs||[]).map(d=>d.data());renderAll()});
 }
 
 function renderAll(){
@@ -762,8 +799,12 @@ function renderChatsList(){
     const pre=m?(m.from===S.me.username?'Вы: ':isRoom(k)?(usersById[m.from]?.name||m.from)+': ':''):'';
     const sys=!isRoom(k)&&partner(k)!==S.me.username&&[SUPPORT,STKBOT,BF].includes(partner(k))?OWN_CHECK:(!isRoom(k)&&partner(k)!==S.me.username?badgeFor(usersById[partner(k)]):'');
     const bot=!sys&&isBotKey(k)?' <i class="badge">БОТ</i>':'';
-    return `<button class="li crow" data-chat="${esc(k)}">${avK(k)}<span class="txt"><b>${esc(title(k))}${sys}${bot}</b><small>${esc(m?pre+(m.kind==='sticker'?'Стикер':m.text):'Нет сообщений')}</small></span><span class="side">${m?`<time>${fmtDay(m.ts)}</time>`:''}${n?`<i class="ubadge">${n>99?'99+':n}</i>`:''}</span></button>`;
+    return `<button class="li crow" data-chat="${esc(k)}">${avK(k)}<span class="txt"><b>${esc(title(k))}${sys}${bot}</b><small>${esc(m?pre+(m.kind==='sticker'?'Стикер':m.kind==='gift'?'🎁 Подарок':m.text):'Нет сообщений')}</small></span><span class="side">${m?`<time>${fmtDay(m.ts)}</time>`:''}${n?`<i class="ubadge">${n>99?'99+':n}</i>`:''}</span></button>`;
   }).join('');
+  if(q){
+    const al=(S.handles||[]).filter(h=>h.alias.includes(q)&&h.owner!==S.me.username).slice(0,10);
+    if(al.length)html+=`<div class="sec">NFT-юзернеймы</div>`+al.map(h=>{const o=usersById[h.owner]||{name:h.owner,color:COLORS[1]};return `<button class="li crow" data-pu="${esc(h.owner)}">${av(o.name,o.color,'av',o.avatar)}<span class="txt"><b>@${esc(h.alias)} <i class="nftdot"></i></b><small>${esc(o.name)} · @${esc(h.owner)}</small></span></button>`}).join('');
+  }
   if(q){
     const people=(S.users||[]).filter(u=>u.username!==S.me.username&&(u.username.includes(q)||(u.name||'').toLowerCase().includes(q))).slice(0,20);
     if(people.length)html+=`<div class="sec">Люди</div>`+people.map(u=>`<button class="li crow" data-pu="${esc(u.username)}">${av(u.name,u.color,'av',u.avatar)}<span class="txt"><b>${esc(u.name)}${badgeFor(u)}</b><small>@${esc(u.username)}</small></span></button>`).join('');
@@ -1010,10 +1051,10 @@ function renderProfile(){
   $('#profile').innerHTML=`
     <div class="pcover" style="${bannerStyle(u)}"><span class="pcg"></span></div>
     <div class="phead">
-      <div class="pav">${u.vid?`<video class="av xl vav" src="${esc(u.vid)}" autoplay muted loop playsinline></video>`:av(u.name,u.color,'av xl',u.avatar)}<i class="dot"></i></div>
+      <div class="pav">${u.vid?`<video class="av xl vav" src="${esc(u.vid)}" autoplay muted loop playsinline></video>`:av(u.name,u.color,'av xl',u.avatar)}<i class="dot"></i>${orbitHTML(u)}</div>
       <h2>${esc(u.name)}${badgeFor(u)}</h2>${tagFor(u)}
       <button class="chip" id="copyU">@${esc(u.username)}${I(IC2.link)}</button>
-      ${u.mood?`<p class="mood">${esc(u.mood)}</p>`:''}
+      ${aliasesHTML(u)}${u.mood?`<p class="mood">${esc(u.mood)}</p>`:''}
       ${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}
       <div class="pact">
         <button class="pbtn" id="bnrBtn">${I(IC.chat)}Баннер</button>
@@ -1287,7 +1328,7 @@ function openDrawer(){
 function closeDrawer(){const d=$('#drawer');d.classList.remove('open');setTimeout(()=>d.classList.add('hide'),300)}
 function renderDrawer(){
   const u=S.me; if(!u)return;
-  const items=[['profile','Мой профиль',IC.edit],['story','Добавить историю',IC3.plus],['newgroup','Создать группу',IC.ppl],['newchannel','Создать канал',IC3.globe],['newbot','Создать бота',IC.chat],['stickers','Импорт стикеров',IC.chat],['saved','Избранное',IC.edit],['ai','Поддержка',IC.chat],['contacts','Контакты',IC.ppl],['settings','Настройки',IC4.palette]];
+  const items=[['profile','Мой профиль',IC.edit],['story','Добавить историю',IC3.plus],['gifts','Мои подарки',IC3.plus],['nft','NFT-юзернеймы',IC.edit],['newgroup','Создать группу',IC.ppl],['newchannel','Создать канал',IC3.globe],['newbot','Создать бота',IC.chat],['stickers','Импорт стикеров',IC.chat],['saved','Избранное',IC.edit],['ai','Поддержка',IC.chat],['contacts','Контакты',IC.ppl],['settings','Настройки',IC4.palette]];
   $('#drawer .dpanel').innerHTML=`
     <div class="dlogo"><img src="${LOGO_SRC}" alt=""></div>
     <div class="dhead">${av(u.name,u.color,'av',u.avatar)}<div class="txt"><b>${esc(u.name)}${badgeFor(u)}</b><small>@${esc(u.username)}</small></div></div>
@@ -1308,6 +1349,8 @@ $('#drawer').onclick=e=>{
   if(k==='saved')return openChat(dmKey(S.me.username,S.me.username));
   if(k==='ai')return openChat(dmKey(S.me.username,SUPPORT));
   if(k==='story')return openStoryCreate();
+  if(k==='gifts')return openMyGifts();
+  if(k==='nft')return openNftNames();
   if(k==='logout')return logout();
 };
 $('#burger').onclick=openDrawer;
@@ -1664,6 +1707,231 @@ function openBanner(){
   $('#bnrSave').onclick=async()=>{ if(await saveMe({banner:cur||null})) closeSheet(); };
 }
 
+const GIFT_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <radialGradient id="plushRed" cx="35%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#ff6b6b" />
+      <stop offset="45%" stop-color="#e62e2e" />
+      <stop offset="100%" stop-color="#9e1414" />
+    </radialGradient>
+    <linearGradient id="highlight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="plushWhite" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="70%" stop-color="#e2e5e9" />
+      <stop offset="100%" stop-color="#b8bec6" />
+    </radialGradient>
+    <radialGradient id="buttonTeal" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#1b5e6b" />
+      <stop offset="100%" stop-color="#072830" />
+    </radialGradient>
+    <radialGradient id="dropShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+    <style>
+      .frog-bounce { animation: bounce 3s ease-in-out infinite; transform-origin: 200px 280px; }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0px) scale(1, 1); }
+        50% { transform: translateY(-8px) scale(0.98, 1.02); }
+      }
+    </style>
+  </defs>
+  <ellipse cx="205" cy="308" rx="115" ry="24" fill="url(#dropShadow)" />
+  <g class="frog-bounce">
+    <g>
+      <path d="M 225 250 L 295 288 C 304 293, 310 288, 313 278 L 322 248 C 325 236, 305 230, 300 242 L 293 262 L 235 230 Z" fill="url(#plushRed)" stroke="#7a0d0d" stroke-width="5" stroke-linejoin="round" />
+      <path d="M 242 242 L 294 270 L 306 244" fill="none" stroke="url(#highlight)" stroke-width="4" stroke-linecap="round" />
+    </g>
+    <path d="M 110 140 C 105 100, 145 92, 165 105 C 182 80, 225 82, 235 118 C 252 145, 250 185, 255 215 C 262 260, 225 292, 175 292 C 120 292, 100 258, 108 215 C 113 185, 95 170, 110 140 Z" fill="url(#plushRed)" stroke="#7a0d0d" stroke-width="5.5" stroke-linejoin="round" />
+    <path d="M 122 118 C 110 145, 115 175, 120 205 C 124 235, 118 265, 140 282" fill="none" stroke="#8c1111" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round" />
+    <ellipse cx="145" cy="115" rx="22" ry="10" transform="rotate(-18 145 115)" fill="url(#highlight)" />
+    <ellipse cx="202" cy="100" rx="20" ry="9" transform="rotate(-10 202 100)" fill="url(#highlight)" />
+    <g transform="translate(168, 136)">
+      <ellipse cx="0" cy="0" rx="27" ry="23" fill="#ffffff" stroke="#7a0d0d" stroke-width="4" />
+      <circle cx="0" cy="0" r="16" fill="url(#buttonTeal)" />
+      <circle cx="0" cy="0" r="12" fill="none" stroke="#3b8d9c" stroke-width="1.5" />
+      <circle cx="-4" cy="-4" r="2" fill="#e2f1f5" />
+      <circle cx="4" cy="-4" r="2" fill="#e2f1f5" />
+      <circle cx="-4" cy="4" r="2" fill="#e2f1f5" />
+      <circle cx="4" cy="4" r="2" fill="#e2f1f5" />
+    </g>
+    <g transform="translate(222, 126)">
+      <ellipse cx="0" cy="0" rx="23" ry="21" fill="#ffffff" stroke="#7a0d0d" stroke-width="4" />
+      <circle cx="3" cy="0" r="14" fill="url(#buttonTeal)" />
+      <circle cx="3" cy="0" r="10.5" fill="none" stroke="#3b8d9c" stroke-width="1.5" />
+      <circle cx="-0.5" cy="-3.5" r="1.8" fill="#e2f1f5" />
+      <circle cx="6.5" cy="-3.5" r="1.8" fill="#e2f1f5" />
+      <circle cx="-0.5" cy="3.5" r="1.8" fill="#e2f1f5" />
+      <circle cx="6.5" cy="3.5" r="1.8" fill="#e2f1f5" />
+    </g>
+    <g>
+      <path d="M 148 175 C 175 180, 215 172, 240 155 C 248 150, 252 162, 244 170 C 218 190, 172 195, 146 188 C 138 185, 140 174, 148 175 Z" fill="#e8eaed" stroke="#8a8f98" stroke-width="3.5" stroke-linejoin="round" />
+      <path d="M 150 181 C 178 186, 215 178, 240 162" fill="none" stroke="#7c828d" stroke-width="2.5" stroke-linecap="round" />
+    </g>
+    <g>
+      <path d="M 212 272 C 212 272, 165 245, 165 208 C 165 186, 186 176, 206 190 C 222 172, 252 178, 254 205 C 256 240, 212 272, 212 272 Z" fill="url(#plushWhite)" stroke="#8e949e" stroke-width="4.5" stroke-linejoin="round" />
+      <path d="M 211 264 C 211 264, 172 240, 172 208 C 172 192, 188 184, 206 196 C 220 180, 246 185, 247 205 C 248 235, 211 264, 211 264 Z" fill="none" stroke="#b5bbc4" stroke-width="1.5" stroke-dasharray="4 4" />
+    </g>
+    <path d="M 248 188 C 272 195, 275 222, 245 225 C 225 227, 208 220, 198 214 C 190 209, 196 197, 206 202 C 218 208, 232 211, 245 209 C 254 208, 253 198, 245 196" fill="url(#plushRed)" stroke="#7a0d0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 134 222 C 122 222, 122 238, 136 243 C 165 253, 210 248, 235 226 C 243 219, 232 208, 223 215 C 202 233, 165 236, 138 227 Z" fill="url(#plushRed)" stroke="#7a0d0d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 140 233 C 165 241, 198 238, 220 223" fill="none" stroke="url(#highlight)" stroke-width="3.5" stroke-linecap="round" />
+    <g transform="translate(122, 285) rotate(-18)">
+      <path d="M 0 32 C 0 32, -32 12, -32 -12 C -32 -28, -14 -34, 0 -20 C 14 -34, 32 -28, 32 -12 C 32 12, 0 32, 0 32 Z" fill="url(#plushRed)" stroke="#7a0d0d" stroke-width="5.5" stroke-linejoin="round" />
+      <ellipse cx="-14" cy="-14" rx="8" ry="5" transform="rotate(-25 -14 -14)" fill="url(#highlight)" />
+    </g>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowY2UxYjkxYi0yMzJmLTQzZjQtYTBmYy02NzJkMmIyMDAxODMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIBM+5HobTc0/zKLJZlNdGgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4NjJlYTdmOS1hNTEzLTQwMTktOGRmOS0zNzYyODc2YjVlNzhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoZ3rlj+KJqeCjFv0U4Bb/3AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg+lfxdybq1iG3Q9bBvAFOog4yjFZ8NCNQajFnXIRZSZKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaF08fd/fiwQKp0kOmA3u/GYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPsrv486/1Fe7bv0UhdylbMfLfXvCaYLq1hqLTvdenZfZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRWjZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjBjZTFiOTFiLTIzMmYtNDNmNC1hMGZjLTY3MmQyYjIwMDE4My9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmEyOTA0NjY0LTAzNGUtNGMxZi05MzlmLTZmMTUzNzQ4YzA5ZHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD6V/F3JurWIbdD1sG8AU6iDjKMVnw0I1BqMWdchFlJkqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggeXaGic/DxpIBVYr0P7AP9QAuve47lnHFhyzEazCbZB6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggDEhqfOjH1r1b5fHrVGzW3dGhZFhuPp2vOjTGD2wVLpZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQO9ZZzG9uP7ITPFO5Ci/QV/uAzUHZ/98+JmIX+p9okAZZZVcVscO7pw/XKVR2WC4POAO8Anzq2nppvZQl+vuzLM=</c2pa:manifest></metadata></svg>`;
+const GIFT_MODEL={name:'Плюшевая лягушка',collection:'Плюшевая семья',model:'Лягушка-обнимашка',modelPct:'1.5%',symbol:'Сердечко',symbolPct:'0.4%',total:3000,price:330};
+const GIFT_BACKDROPS=[{name:'Мрамор',color:'#a8a29c',pct:'1.2%'},{name:'Медь',color:'#b8733c',pct:'2.1%'},{name:'Ночь',color:'#2b3a55',pct:'3.5%'},{name:'Лаванда',color:'#9b8ad6',pct:'0.9%'}];
+function shadeHex(hex,pct){
+  const n=parseInt(hex.slice(1),16);
+  const c=v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0');
+  return `#${c((n>>16)+pct)}${c(((n>>8)&255)+pct)}${c((n&255)+pct)}`;
+}
+function giftById(id){return (S.gifts||[]).find(g=>g.id===id)}
+function giftsOf(u){return (S.gifts||[]).filter(g=>g.owner===u).sort((a,b)=>a.number-b.number)}
+function giftMini(gid){
+  const g=giftById(gid);
+  if(!g)return '<div class="body">Подарок не найден</div>';
+  return `<button class="gmini" data-gift="${esc(g.id)}" aria-label="Подарок ${esc(g.name)} номер ${g.number}"><span class="gsvg" style="--bg:${esc(g.backdropColor)}">${GIFT_SVG}</span><span class="gtxt"><b>${esc(g.name)} #${g.number}</b><small>Владелец @${esc(g.owner)}</small></span></button>`;
+}
+function giftCardHTML(g){
+  const bc=g.backdropColor||'#a8a29c';
+  const rows=[
+    ['Владелец',`@${esc(g.owner)}`],
+    ['Модель',`${esc(g.model)} <span class="gpct">${esc(g.modelPct)}</span>`],
+    ['Символ',`${esc(g.symbol)} <span class="gpct">${esc(g.symbolPct)}</span>`],
+    ['Фон',`${esc(g.backdrop)} <span class="gpct">${esc(g.backdropPct)}</span>`],
+    ['Выпуск',`${g.issued} из ${g.total} выпущено`],
+    ['Стоимость',`~${Number(g.price).toLocaleString('ru-RU',{minimumFractionDigits:2})} ₽`]
+  ];
+  return `<div class="gcard">
+    <div class="ghero" style="--bgc:linear-gradient(180deg,${bc} 0%,${shadeHex(bc,-28)} 100%)">
+      <div class="gbig">${GIFT_SVG}</div>
+      <h3>${esc(g.name)} <span class="gnum">#${g.number}</span></h3>
+      <p>${esc(g.collection)}</p>
+    </div>
+    <table class="gtab">${rows.map(([k,v])=>`<tr><td class="gk">${k}</td><td class="gv">${v}</td></tr>`).join('')}</table>
+  </div>`;
+}
+function openGift(id){
+  const g=giftById(id); if(!g)return toast('Подарок не найден');
+  openSheet(giftCardHTML(g)+`<div class="actions"><button class="ghost" data-close>Закрыть</button>${g.owner===S.me.username?'<button class="primary" id="gTr">Передать</button>':''}</div>`);
+  const t=$('#gTr'); if(t)t.onclick=()=>openTransfer(id);
+}
+function openTransfer(id){
+  const users=(S.users||[]).filter(u=>u.username!==S.me.username);
+  openSheet(`<h2>Передать подарок</h2>${users.map(u=>`<button class="li" data-tr="${esc(u.username)}">${av(u.name,u.color,'av',u.avatar)}<span class="txt"><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></span></button>`).join('')||'<p class="hint">Пока нет других аккаунтов</p>'}<div class="actions"><button class="ghost" data-close>Отмена</button></div>`);
+  body.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>transferGift(id,b.dataset.tr));
+}
+async function transferGift(id,to){
+  try{
+    await S.db.doc('gifts/'+id).update({owner:to,from:S.me.username});
+    closeSheet(); toast(`Подарок передан @${to}`);
+  }catch(e){toast('Не удалось передать подарок')}
+}
+async function mintGift(){
+  const all=(S.gifts||[]).length, bd=GIFT_BACKDROPS[all%GIFT_BACKDROPS.length], id=rid();
+  const g={id,number:669+all,...GIFT_MODEL,owner:S.me.username,issuer:S.me.username,backdrop:bd.name,backdropColor:bd.color,backdropPct:bd.pct,issued:all+1,createdAt:Date.now()};
+  try{await S.db.doc('gifts/'+id).set(g); toast(`Подарок #${g.number} создан`); openMyGifts()}
+  catch(e){toast('Не удалось создать подарок')}
+}
+function openMyGifts(){
+  const mine=giftsOf(S.me.username);
+  openSheet(`<h2>Мои подарки</h2>
+    ${mine.map(g=>`<div class="gmini gmini-row"><span class="gsvg" style="--bg:${esc(g.backdropColor)}">${GIFT_SVG}</span><span class="gtxt"><b>${esc(g.name)} #${g.number}</b><small>${esc(g.backdrop)} · ${esc(g.model)}</small></span><button class="ghost" data-open-gift="${esc(g.id)}">Открыть</button></div>`).join('')||'<p class="hint">Подарков пока нет. Создайте первый.</p>'}
+    <div class="actions"><button class="ghost" data-close>Закрыть</button><button class="primary" id="mintBtn">Создать подарок</button></div>`);
+  body.querySelectorAll('[data-open-gift]').forEach(b=>b.onclick=()=>openGift(b.dataset.openGift));
+  $('#mintBtn').onclick=mintGift;
+}
+function openGiftSend(){
+  if(!S.chat)return toast('Откройте личный чат');
+  const k=S.chat, pk=k.split('|');
+  if(isRoom(k)||pk.length!==2||!pk.includes(S.me.username)||isBotKey(k))return toast('Подарки отправляются только в личный чат');
+  const mine=giftsOf(S.me.username);
+  openSheet(`<h2>Отправить подарок</h2>
+    <p class="hint">Подарок перейдёт @${esc(partner(k))}</p>
+    ${mine.map(g=>`<button class="gmini gmini-row" data-gsend="${esc(g.id)}"><span class="gsvg" style="--bg:${esc(g.backdropColor)}">${GIFT_SVG}</span><span class="gtxt"><b>${esc(g.name)} #${g.number}</b><small>${esc(g.backdrop)}</small></span></button>`).join('')||'<p class="hint">У вас нет подарков. Создайте их в меню «Мои подарки».</p>'}
+    <div class="actions"><button class="ghost" data-close>Отмена</button></div>`);
+  body.querySelectorAll('[data-gsend]').forEach(b=>b.onclick=()=>sendGift(b.dataset.gsend));
+}
+async function sendGift(gid){
+  const g=giftById(gid), k=S.chat;
+  if(!g||g.owner!==S.me.username||!k)return toast('Этот подарок вам не принадлежит');
+  const to=partner(k);
+  try{
+    await S.db.doc('gifts/'+gid).update({owner:to,from:S.me.username});
+    const m={id:rid(),chat:k,from:S.me.username,text:'',kind:'gift',gid,ts:Date.now()};
+    await S.db.doc('messages/'+m.id).set(m);
+    closeSheet(); toast('Подарок отправлен');
+  }catch(e){toast('Не удалось отправить подарок')}
+}
+$('#giftBtn').onclick=openGiftSend;
+
+function handlesOf(u){return (S.handles||[]).filter(h=>h.owner===u).sort((a,b)=>a.acquiredAt-b.acquiredAt)}
+function aliasesHTML(u){
+  const hs=handlesOf(u.username); if(!hs.length)return '';
+  return `<div class="aliases">${hs.map(h=>`<span class="alias">@${esc(h.alias)}<i class="nftdot"></i></span>`).join('')}</div>`;
+}
+function orbitHTML(u){
+  const gs=giftsOf(u.username).slice(0,3); if(!gs.length)return '';
+  const pos=[[-44,-14],[92,-26],[88,84]];
+  return `<div class="orbit">${gs.map((g,i)=>`<button class="orb" style="left:${pos[i][0]}px;top:${pos[i][1]}px" data-gift="${esc(g.id)}" aria-label="Подарок ${esc(g.name)} #${g.number}">${GIFT_SVG}</button>`).join('')}</div>`;
+}
+async function aliasFree(a){
+  if(!/^[a-z0-9_]{3,20}$/.test(a))return false;
+  if(a===S.me.username||[SUPPORT,STKBOT,BF].includes(a))return false;
+  if((S.users||[]).some(u=>u.username===a)||(S.bots||[]).some(b=>b.username===a))return false;
+  return !(await S.db.doc('handles/'+a).get().catch(()=>({exists:false}))).exists;
+}
+function openNftNames(){
+  const mine=handlesOf(S.me.username);
+  openSheet(`<h2>NFT-юзернеймы</h2>
+    <p class="hint">Коллекционный юзернейм — ещё одно имя вашего аккаунта. По нему находят вас и пишут в ваш чат. Его можно передать другому человеку.</p>
+    <label class="field"><span>Новый юзернейм</span><input id="nhName" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="например, ebykm"></label>
+    <p class="uhint" id="nhHint"></p>
+    <div class="actions"><button class="ghost" data-close>Закрыть</button><button class="primary" id="nhMint" disabled>Создать</button></div>
+    <h3 class="stitle">Мои юзернеймы</h3>
+    <div class="gmini gmini-row"><span class="gtxt"><b>@${esc(S.me.username)}</b><small>основной</small></span></div>
+    ${mine.map(h=>`<div class="gmini gmini-row"><span class="gtxt"><b>@${esc(h.alias)} <i class="nftdot"></i></b><small>NFT-юзернейм</small></span><button class="ghost" data-nft-tr="${esc(h.alias)}">Передать</button></div>`).join('')||'<p class="hint">Коллекционных юзернеймов пока нет</p>'}`);
+  const inp=$('#nhName'), hint=$('#nhHint'), btn=$('#nhMint');
+  let t=null;
+  inp.oninput=()=>{
+    clearTimeout(t);
+    const a=inp.value.trim().toLowerCase();
+    btn.disabled=true; hint.className='uhint'; hint.textContent='';
+    if(!a)return;
+    if(!/^[a-z0-9_]{3,20}$/.test(a)){hint.classList.add('bad');hint.textContent='От 3 до 20 символов: латиница, цифры или _';return}
+    hint.textContent='Проверяем…';
+    t=setTimeout(async()=>{
+      const ok=await aliasFree(a);
+      hint.textContent=ok?`@${a} свободен`:'Этот юзернейм уже занят';
+      hint.classList.add(ok?'ok':'bad');
+      btn.disabled=!ok;
+    },350);
+  };
+  btn.onclick=()=>mintHandle(inp.value.trim().toLowerCase());
+  body.querySelectorAll('[data-nft-tr]').forEach(b=>b.onclick=()=>openHandleTransfer(b.dataset.nftTr));
+}
+async function mintHandle(a){
+  try{
+    if(!(await aliasFree(a)))return toast('Юзернейм уже занят');
+    await S.db.doc('handles/'+a).set({alias:a,owner:S.me.username,acquiredAt:Date.now(),collectible:true,issuer:S.me.username});
+    toast(`@${a} теперь ваш`); openNftNames();
+  }catch(e){toast('Не удалось создать юзернейм')}
+}
+function openHandleTransfer(alias){
+  const users=(S.users||[]).filter(u=>u.username!==S.me.username);
+  openSheet(`<h2>Передать @${esc(alias)}</h2>${users.map(u=>`<button class="li" data-htr="${esc(u.username)}">${av(u.name,u.color,'av',u.avatar)}<span class="txt"><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></span></button>`).join('')||'<p class="hint">Пока нет других аккаунтов</p>'}<div class="actions"><button class="ghost" data-close>Отмена</button></div>`);
+  body.querySelectorAll('[data-htr]').forEach(b=>b.onclick=async()=>{
+    try{await S.db.doc('handles/'+alias).update({owner:b.dataset.htr,transferredFrom:S.me.username});closeSheet();toast(`@${alias} передан @${b.dataset.htr}`)}
+    catch(e){toast('Не удалось передать юзернейм')}
+  });
+}
+
 const BF='botfather', BF_USER={username:BF,name:'BotFather',color:'#229ED9',bio:'Создаёт и настраивает ботов'};
 const BF_WELCOME='Это BotFather: здесь создаются боты. Напишите /newbot, чтобы начать, или /mybots, чтобы увидеть своих ботов.';
 const BFSTATE={};
@@ -1954,7 +2222,7 @@ function renderMsgs(force){
     const grouped=prev&&prev.from===m.from&&m.ts-prev.ts<300000;
     const name=gen&&!own&&!grouped?`<div class="wh">${esc(usersById[m.from]?.name||m.from)}</div>`:'';
     const del=own?`<button class="del" data-del="${esc(m.id)}">${S.pendingDel===m.id?'Точно удалить?':'Удалить'}</button>`:'';
-    html+=`<div class="m${own?' o':''}${grouped?' g':''}${m.kind==='sticker'?' st':''}" data-id="${esc(m.id)}">${name}${m.fwd?'<div class="fwdl">Переслано</div>':''}${m.kind==='sticker'?stickerHTML(m.sid):`<div class="body">${esc(m.text)}</div>`}${S.rxFor===m.id?rxBar(m.id):''}${rxRow(m)}<div class="mt">${del}<span>${fmtTime(m.ts)}</span>${own?'<span class="tick">✓✓</span>':''}</div></div>`;
+    html+=`<div class="m${own?' o':''}${grouped?' g':''}${m.kind==='sticker'?' st':''}" data-id="${esc(m.id)}">${name}${m.fwd?'<div class="fwdl">Переслано</div>':''}${m.kind==='gift'?giftMini(m.gid):m.kind==='sticker'?stickerHTML(m.sid):`<div class="body">${esc(m.text)}</div>`}${S.rxFor===m.id?rxBar(m.id):''}${rxRow(m)}<div class="mt">${del}<span>${fmtTime(m.ts)}</span>${own?'<span class="tick">✓✓</span>':''}</div></div>`;
     prev=m;
   }
   if(S.typing===k)html+='<div class="m g typing"><i></i><i></i><i></i></div>';
@@ -2133,6 +2401,7 @@ $('#chead').onclick=e=>{
 $('#msgs').onclick=e=>{
   const b=e.target.closest('[data-del]'); if(b)return delMsg(b.dataset.del);
   const j=e.target.closest('[data-join]'); if(j)return joinRoom(j.dataset.join);
+  const gf=e.target.closest('[data-gift]'); if(gf)return openGift(gf.dataset.gift);
   const rx=e.target.closest('[data-rx]'); if(rx){const[id,emo]=rx.dataset.rx.split('|');return toggleReact(id,emo)}
   const fw=e.target.closest('[data-fwd]'); if(fw)return openForward(fw.dataset.fwd);
   if(e.target.closest('button,video,img.stk'))return;
@@ -2141,6 +2410,7 @@ $('#msgs').onclick=e=>{
 };
 $('#profile').onclick=e=>{
   if(e.target.closest('#editP'))return openProfile();
+  const gf=e.target.closest('[data-gift]'); if(gf)return openGift(gf.dataset.gift);
   if(e.target.closest('#bnrBtn'))return openBanner();
   if(e.target.closest('#vidRm'))return saveMe({vid:null});
   if(e.target.closest('#copyU'))return navigator.clipboard?.writeText('@'+S.me.username).then(()=>toast('Ник скопирован'),()=>toast('Не удалось скопировать'));
